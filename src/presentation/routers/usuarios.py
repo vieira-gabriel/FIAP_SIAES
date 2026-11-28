@@ -21,6 +21,15 @@ from presentation.container import (
     obter_listar_usuarios,
     obter_reativar_usuario,
 )
+from presentation.controllers.usuario import (
+    alterar_senha_controller,
+    atualizar_usuario_controller,
+    cadastrar_usuario_controller,
+    desativar_usuario_controller,
+    detalhar_usuario_controller,
+    listar_usuarios_controller,
+    reativar_usuario_controller,
+)
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
 from presentation.schemas.usuario import (
@@ -69,8 +78,7 @@ async def cadastrar_usuario(
     ],
 ) -> UsuarioResponse:
     """Cria o acesso de um funcionário com o perfil escolhido; a senha é gravada como hash."""
-    usuario = await cadastrar.executar(dados.nome, dados.email, dados.senha, dados.perfil)
-    return UsuarioResponse.de_entidade(usuario)
+    return await cadastrar_usuario_controller(dados, cadastrar)
 
 
 @router.get("")
@@ -78,7 +86,7 @@ async def listar_usuarios(
     listar: Annotated[ListarUsuarios, Depends(obter_listar_usuarios)],
 ) -> list[UsuarioResponse]:
     """Ativos e desativados, em ordem de nome."""
-    return [UsuarioResponse.de_entidade(usuario) for usuario in await listar.executar()]
+    return await listar_usuarios_controller(listar)
 
 
 @router.get("/{id}", responses=_NAO_ENCONTRADO)
@@ -87,7 +95,7 @@ async def detalhar_usuario(
     detalhar: Annotated[DetalharUsuario, Depends(obter_detalhar_usuario)],
 ) -> UsuarioResponse:
     """Dados do usuário, ativo ou desativado, sem a senha (RF-03)."""
-    return UsuarioResponse.de_entidade(await detalhar.executar(id))
+    return await detalhar_usuario_controller(id, detalhar)
 
 
 @router.put("/{id}", responses=_DADOS_INVALIDOS | _NAO_ENCONTRADO | _REGRA_VIOLADA)
@@ -100,10 +108,7 @@ async def atualizar_usuario(
     ],
 ) -> UsuarioResponse:
     """Nome, e-mail e perfil. O Gerente não muda o próprio perfil."""
-    usuario = await atualizar.executar(
-        id, dados.nome, dados.email, dados.perfil, gerente.usuario_id
-    )
-    return UsuarioResponse.de_entidade(usuario)
+    return await atualizar_usuario_controller(id, dados, gerente.usuario_id, atualizar)
 
 
 @router.put(
@@ -120,7 +125,7 @@ async def alterar_senha_do_usuario(
     ],
 ) -> None:
     """Nova senha com pelo menos 8 caracteres; só o hash é gravado."""
-    await alterar_senha.executar(id, dados.senha)
+    await alterar_senha_controller(id, dados, alterar_senha)
 
 
 @router.post(
@@ -136,7 +141,7 @@ async def desativar_usuario(
     ],
 ) -> None:
     """O usuário desativado não faz login. O Gerente não desativa o próprio acesso."""
-    await desativar.executar(id, gerente.usuario_id)
+    await desativar_usuario_controller(id, gerente.usuario_id, desativar)
 
 
 @router.post("/{id}/reativar", status_code=status.HTTP_204_NO_CONTENT, responses=_NAO_ENCONTRADO)
@@ -145,4 +150,4 @@ async def reativar_usuario(
     reativar: Annotated[ReativarUsuario, Depends(obter_reativar_usuario, scope=_ANTES_DA_RESPOSTA)],
 ) -> None:
     """Devolve o acesso ao usuário desativado (RF-03)."""
-    await reativar.executar(id)
+    await reativar_usuario_controller(id, reativar)

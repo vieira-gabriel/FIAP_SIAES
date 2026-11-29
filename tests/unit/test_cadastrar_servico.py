@@ -32,7 +32,7 @@ async def test_recusa_codigo_ja_cadastrado(servicos):
 async def test_recusa_codigo_de_servico_excluido(servicos):
     cadastrar = CadastrarServico(servicos)
     excluido = await cadastrar.executar("SRV-001", "Troca de óleo", "Troca", Valor("120"), 45)
-    excluido.excluir()
+    (await servicos.buscar_por_id(excluido.id)).excluir()
 
     with pytest.raises(CodigoDeServicoJaCadastrado):
         await cadastrar.executar("SRV-001", "Troca nova", "Troca", Valor("130"), 45)

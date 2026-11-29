@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.servico import ServicoDTO
 from application.use_cases.detalhar_servico import DetalharServico
 from domain.entities.servico import Servico
 from domain.exceptions import EntidadeNaoEncontrada
@@ -22,7 +23,7 @@ async def test_detalha_servico_ativo(servicos):
     servico = _servico()
     await servicos.salvar(servico)
 
-    assert await DetalharServico(servicos).executar(servico.id) == servico
+    assert await DetalharServico(servicos).executar(servico.id) == ServicoDTO.de_entidade(servico)
 
 
 async def test_servico_excluido_nao_e_encontrado(servicos):

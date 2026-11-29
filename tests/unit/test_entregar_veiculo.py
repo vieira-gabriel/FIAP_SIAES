@@ -33,8 +33,8 @@ async def test_entrega_a_os_finalizada_e_registra_o_usuario_no_historico(entrega
 
     entregue = await entregar.executar(os.id, ATENDENTE_ID)
 
-    assert entregue.status is StatusOS.ENTREGUE
-    registro = entregue.historico[-1]
+    assert entregue.status == "ENTREGUE"
+    registro = os.historico[-1]
     assert (registro.status_anterior, registro.status_novo, registro.usuario_id) == (
         StatusOS.FINALIZADA,
         StatusOS.ENTREGUE,

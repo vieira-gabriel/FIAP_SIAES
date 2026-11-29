@@ -1,6 +1,7 @@
 from application.dtos.ordem_servico import (
     DetalheDaOrdemServico,
     OrdemServicoDTO,
+    OSItensDTO,
     ResumoDaOrdemServico,
 )
 from presentation.schemas.ordem_servico import (
@@ -9,6 +10,7 @@ from presentation.schemas.ordem_servico import (
     ItemServicoResponse,
     OrcamentoResponse,
     OSDetalheResponse,
+    OSItensResponse,
     OSResponse,
     OSResumoResponse,
     RegistroHistoricoResponse,
@@ -105,4 +107,42 @@ def apresentar_detalhe_os(detalhe: DetalheDaOrdemServico) -> OSDetalheResponse:
             )
             for r in detalhe.historico
         ],
+    )
+
+
+def apresentar_os_itens(os: OSItensDTO) -> OSItensResponse:
+    return OSItensResponse(
+        id=os.id,
+        numero=os.numero,
+        status=os.status,
+        servicos=[
+            ItemServicoResponse(
+                servico_id=item.servico_id,
+                nome=item.nome,
+                preco_congelado=item.preco_congelado,
+                tempo_estimado_minutos=item.tempo_estimado_minutos,
+            )
+            for item in os.servicos
+        ],
+        pecas=[
+            ItemPecaResponse(
+                peca_id=item.peca_id,
+                nome=item.nome,
+                quantidade=item.quantidade,
+                preco_unitario_congelado=item.preco_unitario_congelado,
+                prazo_reposicao_dias=item.prazo_reposicao_dias,
+                quantidade_reservada=item.quantidade_reservada,
+                quantidade_pendente=item.quantidade_pendente,
+            )
+            for item in os.pecas
+        ],
+        orcamento=(
+            OrcamentoResponse(
+                subtotal_servicos=os.orcamento.subtotal_servicos,
+                subtotal_pecas=os.orcamento.subtotal_pecas,
+                total=os.orcamento.total,
+            )
+            if os.orcamento is not None
+            else None
+        ),
     )

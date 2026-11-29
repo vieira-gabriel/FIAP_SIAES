@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.ordem_servico import OrdemServicoDTO
 from application.use_cases.atribuir_mecanico import AtribuirMecanico
 from domain.entities.ordem_servico import OrdemServico
 from domain.entities.usuario import Usuario
@@ -54,7 +55,7 @@ async def test_mecanico_assume_a_os_e_ela_e_salva_em_diagnostico(
     os = await atribuir.executar(os_recebida.id, mecanico.id, mecanico.id)
 
     salva = await ordens.buscar_por_id(os_recebida.id)
-    assert os is salva
+    assert os == OrdemServicoDTO.de_entidade(salva)
     assert salva.status is StatusOS.EM_DIAGNOSTICO
     assert salva.mecanico_id == mecanico.id
     assert salva.historico[-1].usuario_id == mecanico.id

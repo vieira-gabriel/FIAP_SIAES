@@ -4,8 +4,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from domain.entities.ordem_servico import OrdemServico
-
 _MAIOR_INTEIRO = 2_147_483_647
 
 
@@ -53,19 +51,6 @@ class OSResponse(BaseModel):
     atendente_id: UUID
     mecanico_id: UUID | None
     data_abertura: datetime
-
-    @classmethod
-    def de_entidade(cls, os: OrdemServico) -> "OSResponse":
-        return cls(
-            id=os.id,
-            numero=os.numero.valor,
-            status=os.status.value,
-            cliente_id=os.cliente_id,
-            veiculo_id=os.veiculo_id,
-            atendente_id=os.atendente_id,
-            mecanico_id=os.mecanico_id,
-            data_abertura=os.data_abertura,
-        )
 
 
 class OSResumoResponse(BaseModel):
@@ -160,51 +145,3 @@ class OSItensResponse(BaseModel):
     servicos: list[ItemServicoResponse]
     pecas: list[ItemPecaResponse]
     orcamento: OrcamentoResponse | None
-
-    @classmethod
-    def de_entidade(cls, os: OrdemServico) -> "OSItensResponse":
-        return cls(
-            id=os.id,
-            numero=os.numero.valor,
-            status=os.status.value,
-            servicos=_servicos_da_os(os),
-            pecas=_pecas_da_os(os),
-            orcamento=_orcamento_da_os(os),
-        )
-
-
-def _servicos_da_os(os: OrdemServico) -> list[ItemServicoResponse]:
-    return [
-        ItemServicoResponse(
-            servico_id=item.servico_id,
-            nome=item.nome,
-            preco_congelado=item.preco_congelado.valor,
-            tempo_estimado_minutos=item.tempo_estimado_minutos,
-        )
-        for item in os.servicos
-    ]
-
-
-def _pecas_da_os(os: OrdemServico) -> list[ItemPecaResponse]:
-    return [
-        ItemPecaResponse(
-            peca_id=item.peca_id,
-            nome=item.nome,
-            quantidade=item.quantidade,
-            preco_unitario_congelado=item.preco_unitario_congelado.valor,
-            prazo_reposicao_dias=item.prazo_reposicao_dias,
-            quantidade_reservada=item.quantidade_reservada,
-            quantidade_pendente=item.quantidade_pendente,
-        )
-        for item in os.pecas
-    ]
-
-
-def _orcamento_da_os(os: OrdemServico) -> OrcamentoResponse | None:
-    if os.orcamento is None:
-        return None
-    return OrcamentoResponse(
-        subtotal_servicos=os.orcamento.subtotal_servicos.valor,
-        subtotal_pecas=os.orcamento.subtotal_pecas.valor,
-        total=os.orcamento.total.valor,
-    )

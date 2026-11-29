@@ -64,8 +64,8 @@ async def test_aprovacao_no_balcao_grava_o_funcionario_no_historico(aprovar, ord
 
     aprovada = await aprovar.executar(os.id, ATENDENTE_ID)
 
-    assert aprovada.status is StatusOS.AGUARDANDO_EXECUCAO
-    registro = aprovada.historico[-1]
+    assert aprovada.status == "AGUARDANDO_EXECUCAO"
+    registro = os.historico[-1]
     assert (registro.origem, registro.usuario_id) == (OrigemTransicao.USUARIO, ATENDENTE_ID)
 
 
@@ -85,9 +85,9 @@ async def test_rejeicao_no_balcao_cancela_e_devolve_as_reservas(rejeitar, ordens
 
     rejeitada = await rejeitar.executar(os.id, ATENDENTE_ID)
 
-    assert rejeitada.status is StatusOS.CANCELADA
+    assert rejeitada.status == "CANCELADA"
     assert (estoque.quantidade_reservada, estoque.saldo_disponivel()) == (0, 5)
-    registro = rejeitada.historico[-1]
+    registro = os.historico[-1]
     assert (registro.origem, registro.usuario_id) == (OrigemTransicao.USUARIO, ATENDENTE_ID)
 
 

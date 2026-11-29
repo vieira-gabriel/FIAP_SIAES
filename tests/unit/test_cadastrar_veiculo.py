@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.veiculo import VeiculoDTO
 from application.use_cases.cadastrar_veiculo import CadastrarVeiculo
 from domain.entities.cliente import Cliente
 from domain.exceptions import EntidadeNaoEncontrada, PlacaJaCadastrada, VeiculoInvalido
@@ -26,10 +27,11 @@ def cadastrar(veiculos, clientes):
 async def test_cadastra_veiculo_vinculado_ao_cliente(cadastrar, veiculos, maria):
     veiculo = await cadastrar.executar(maria.id, Placa("abc-1d23"), "Fiat", "Uno", 2015)
 
-    assert await veiculos.buscar_por_id(veiculo.id) == veiculo
+    salvo = await veiculos.buscar_por_id(veiculo.id)
+    assert VeiculoDTO.de_entidade(salvo) == veiculo
     assert veiculo.cliente_id == maria.id
-    assert veiculo.placa == Placa("ABC1D23")
-    assert veiculo.ativo
+    assert veiculo.placa == "ABC1D23"
+    assert salvo.ativo
 
 
 async def test_recusa_cliente_inexistente(cadastrar, veiculos):
@@ -60,7 +62,7 @@ async def test_recusa_placa_de_outro_veiculo_ativo(cadastrar, veiculos, maria):
 
 async def test_placa_de_veiculo_excluido_pode_ser_recadastrada(cadastrar, veiculos, maria):
     vendido = await cadastrar.executar(maria.id, Placa("ABC1D23"), "Fiat", "Uno", 2015)
-    vendido.excluir()
+    (await veiculos.buscar_por_id(vendido.id)).excluir()
 
     novo = await cadastrar.executar(maria.id, Placa("ABC1D23"), "Fiat", "Uno", 2015)
 

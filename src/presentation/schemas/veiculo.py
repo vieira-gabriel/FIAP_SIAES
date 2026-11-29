@@ -2,8 +2,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from domain.entities.veiculo import Veiculo
-
 
 class AtualizarVeiculoRequest(BaseModel):
     """A placa pode vir com minúsculas, hífen ou espaços; o domínio a normaliza (RF-08)."""
@@ -25,14 +23,3 @@ class VeiculoResponse(BaseModel):
     marca: str
     modelo: str
     ano: int
-
-    @classmethod
-    def de_entidade(cls, veiculo: Veiculo) -> "VeiculoResponse":
-        return cls(
-            id=veiculo.id,
-            cliente_id=veiculo.cliente_id,
-            placa=veiculo.placa.valor,
-            marca=veiculo.marca,
-            modelo=veiculo.modelo,
-            ano=veiculo.ano,
-        )

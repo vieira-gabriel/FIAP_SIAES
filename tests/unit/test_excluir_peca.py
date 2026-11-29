@@ -38,9 +38,9 @@ def _os_com_a_peca(peca, quantidade_pendente):
 
 
 async def test_exclusao_logica_mantem_as_reservas(pecas, estoques, ordens):
-    peca, estoque = await _cadastrar(pecas, estoques)
-    estoque.reservar(3)
-    await ordens.salvar(_os_com_a_peca(peca, quantidade_pendente=0))
+    peca = await _cadastrar(pecas, estoques)
+    (await estoques.buscar_por_peca(peca.id)).reservar(3)
+    await ordens.salvar(_os_com_a_peca(await pecas.buscar_por_id(peca.id), quantidade_pendente=0))
 
     await ExcluirPeca(pecas, estoques, ordens).executar(peca.id)
 
@@ -49,8 +49,8 @@ async def test_exclusao_logica_mantem_as_reservas(pecas, estoques, ordens):
 
 
 async def test_peca_pendente_em_alguma_os_nao_e_excluida(pecas, estoques, ordens):
-    peca, _ = await _cadastrar(pecas, estoques)
-    await ordens.salvar(_os_com_a_peca(peca, quantidade_pendente=1))
+    peca = await _cadastrar(pecas, estoques)
+    await ordens.salvar(_os_com_a_peca(await pecas.buscar_por_id(peca.id), quantidade_pendente=1))
 
     with pytest.raises(PecaComPendencia) as erro:
         await ExcluirPeca(pecas, estoques, ordens).executar(peca.id)
@@ -60,7 +60,7 @@ async def test_peca_pendente_em_alguma_os_nao_e_excluida(pecas, estoques, ordens
 
 
 async def test_excluir_de_novo_nao_encontra_a_peca(pecas, estoques, ordens):
-    peca, _ = await _cadastrar(pecas, estoques)
+    peca = await _cadastrar(pecas, estoques)
     await ExcluirPeca(pecas, estoques, ordens).executar(peca.id)
 
     with pytest.raises(EntidadeNaoEncontrada):
@@ -69,7 +69,7 @@ async def test_excluir_de_novo_nao_encontra_a_peca(pecas, estoques, ordens):
 
 async def test_bloqueia_o_estoque_antes_de_consultar_as_pendencias(pecas, estoques, ordens):
     """A leitura do estoque bloqueia o registro no PostgreSQL (RNF-09); a ordem importa."""
-    peca, _ = await _cadastrar(pecas, estoques)
+    peca = await _cadastrar(pecas, estoques)
     chamadas = []
     buscar_estoque, listar_pendentes = estoques.buscar_por_peca, ordens.listar_pendentes_da_peca
 

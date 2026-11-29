@@ -61,7 +61,7 @@ class ListarOrdensServico:
             self._usuarios.buscar_por_id,
         )
         return [
-            ResumoDaOrdemServico(
+            ResumoDaOrdemServico.de_entidades(
                 os=os,
                 cliente=clientes[os.cliente_id],
                 veiculo=veiculos[os.veiculo_id],

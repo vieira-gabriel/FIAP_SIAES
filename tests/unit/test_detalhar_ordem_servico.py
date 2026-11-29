@@ -3,6 +3,11 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.ordem_servico import (
+    ClienteResumoDTO,
+    DetalheDaOrdemServico,
+    VeiculoResumoDTO,
+)
 from application.use_cases.detalhar_ordem_servico import DetalharOrdemServico
 from domain.entities.cliente import Cliente
 from domain.entities.ordem_servico import OrdemServico
@@ -40,10 +45,14 @@ async def test_devolve_a_os_com_cliente_veiculo_e_historico(clientes, veiculos, 
 
     detalhe = await DetalharOrdemServico(ordens, clientes, veiculos).executar(os.id, MOMENTO)
 
-    assert detalhe.os == os
-    assert detalhe.cliente == cliente
-    assert detalhe.veiculo == veiculo
-    assert len(detalhe.os.historico) == 1
+    assert detalhe == DetalheDaOrdemServico.de_entidades(
+        os, cliente, veiculo, detalhe.estimativa_entrega
+    )
+    assert detalhe.cliente == ClienteResumoDTO(id=cliente.id, nome=cliente.nome)
+    assert detalhe.veiculo == VeiculoResumoDTO(
+        id=veiculo.id, placa=veiculo.placa.valor, marca=veiculo.marca, modelo=veiculo.modelo
+    )
+    assert len(detalhe.historico) == 1
 
 
 async def test_os_de_cliente_excluido_continua_detalhada(clientes, veiculos, ordens):
@@ -53,8 +62,8 @@ async def test_os_de_cliente_excluido_continua_detalhada(clientes, veiculos, ord
 
     detalhe = await DetalharOrdemServico(ordens, clientes, veiculos).executar(os.id, MOMENTO)
 
-    assert detalhe.cliente == cliente
-    assert not detalhe.cliente.ativo
+    assert detalhe.cliente == ClienteResumoDTO(id=cliente.id, nome=cliente.nome)
+    assert not (await clientes.buscar_por_id(cliente.id)).ativo
 
 
 async def test_os_inexistente_responde_entidade_nao_encontrada(clientes, veiculos, ordens):

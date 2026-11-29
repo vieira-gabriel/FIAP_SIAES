@@ -74,7 +74,7 @@ def _listar(clientes, veiculos, ordens, usuarios, **criterios):
 async def test_sem_criterios_lista_todas_as_os(clientes, veiculos, ordens, usuarios, cenario):
     resumos = await _listar(clientes, veiculos, ordens, usuarios)
 
-    assert {r.os.id for r in resumos} == {cenario["recebida"].id, cenario["em_diagnostico"].id}
+    assert {r.id for r in resumos} == {cenario["recebida"].id, cenario["em_diagnostico"].id}
 
 
 async def test_resumo_traz_cliente_veiculo_e_mecanico(
@@ -83,15 +83,15 @@ async def test_resumo_traz_cliente_veiculo_e_mecanico(
     resumos = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.EM_DIAGNOSTICO)
 
     (resumo,) = resumos
-    assert resumo.cliente == cenario["jose"]
-    assert resumo.veiculo == cenario["veiculo_jose"]
-    assert resumo.mecanico == cenario["mecanico"]
+    assert resumo.cliente_nome == cenario["jose"].nome
+    assert resumo.placa == cenario["veiculo_jose"].placa.valor
+    assert resumo.mecanico_nome == cenario["mecanico"].nome
 
 
 async def test_filtra_por_status(clientes, veiculos, ordens, usuarios, cenario):
     resumos = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.RECEBIDA)
 
-    assert [r.os.id for r in resumos] == [cenario["recebida"].id]
+    assert [r.id for r in resumos] == [cenario["recebida"].id]
 
 
 async def test_filtra_por_mecanico(clientes, veiculos, ordens, usuarios, cenario):
@@ -99,8 +99,8 @@ async def test_filtra_por_mecanico(clientes, veiculos, ordens, usuarios, cenario
         clientes, veiculos, ordens, usuarios, mecanico_id=cenario["mecanico"].id
     )
 
-    assert [r.os.id for r in resumos] == [cenario["em_diagnostico"].id]
-    assert resumos[0].mecanico == cenario["mecanico"]
+    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
+    assert resumos[0].mecanico_nome == cenario["mecanico"].nome
 
 
 async def test_filtra_pelo_documento_do_cliente(clientes, veiculos, ordens, usuarios, cenario):
@@ -108,13 +108,13 @@ async def test_filtra_pelo_documento_do_cliente(clientes, veiculos, ordens, usua
         clientes, veiculos, ordens, usuarios, documento=Documento.de_texto(CPF_MARIA)
     )
 
-    assert [r.os.id for r in resumos] == [cenario["recebida"].id]
+    assert [r.id for r in resumos] == [cenario["recebida"].id]
 
 
 async def test_filtra_pela_placa_do_veiculo(clientes, veiculos, ordens, usuarios, cenario):
     resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert [r.os.id for r in resumos] == [cenario["em_diagnostico"].id]
+    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
 
 
 async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
@@ -125,7 +125,7 @@ async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
 
     resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert [r.os.id for r in resumos] == [cenario["em_diagnostico"].id]
+    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
 
 
 async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
@@ -140,7 +140,7 @@ async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
 
     resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert {r.os.id for r in resumos} == {cenario["em_diagnostico"].id, os_do_novo.id}
+    assert {r.id for r in resumos} == {cenario["em_diagnostico"].id, os_do_novo.id}
 
 
 async def test_documento_sem_cliente_cadastrado_devolve_lista_vazia(

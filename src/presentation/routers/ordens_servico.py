@@ -4,17 +4,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
-from application.dtos.ordem_servico import CriteriosDaListagem
 from application.ports.token_service import UsuarioAutenticado
 from application.use_cases.aprovar_orcamento_no_balcao import AprovarOrcamentoNoBalcao
 from application.use_cases.atribuir_mecanico import AtribuirMecanico
 from application.use_cases.cancelar_os import CancelarOS
 from application.use_cases.concluir_manutencao import ConcluirManutencao
-from application.use_cases.criar_os import (
-    CriarOS,
-    DadosDoNovoCliente,
-    DadosDoNovoVeiculo,
-)
+from application.use_cases.criar_os import CriarOS
 from application.use_cases.detalhar_ordem_servico import DetalharOrdemServico
 from application.use_cases.entregar_veiculo import EntregarVeiculo
 from application.use_cases.finalizar_orcamento import FinalizarOrcamento
@@ -25,9 +20,7 @@ from application.use_cases.listar_ordens_servico import ListarOrdensServico
 from application.use_cases.rejeitar_orcamento_no_balcao import RejeitarOrcamentoNoBalcao
 from application.use_cases.remover_peca_da_os import RemoverPecaDaOS
 from application.use_cases.remover_servico_da_os import RemoverServicoDaOS
-from domain.value_objects.documento import Documento
 from domain.value_objects.perfil_usuario import PerfilUsuario
-from domain.value_objects.placa import Placa
 from domain.value_objects.status_os import StatusOS
 from presentation.container import (
     obter_aprovar_orcamento_no_balcao,
@@ -45,6 +38,11 @@ from presentation.container import (
     obter_rejeitar_orcamento_no_balcao,
     obter_remover_peca_da_os,
     obter_remover_servico_da_os,
+)
+from presentation.controllers.ordem_servico import (
+    abrir_os_controller,
+    detalhar_os_controller,
+    listar_os_controller,
 )
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
@@ -155,22 +153,7 @@ async def abrir_os(
 ) -> OSResponse:
     """Abre a OS em `RECEBIDA`. Cliente e veículo que não existem são cadastrados se os dados
     forem informados no corpo (RF-04, RF-07, RF-13)."""
-    os = await abrir.executar(
-        Documento.de_texto(dados.documento),
-        Placa(dados.placa),
-        usuario.usuario_id,
-        cliente_novo=(
-            DadosDoNovoCliente(dados.cliente.nome, dados.cliente.email, dados.cliente.telefone)
-            if dados.cliente
-            else None
-        ),
-        veiculo_novo=(
-            DadosDoNovoVeiculo(dados.veiculo.marca, dados.veiculo.modelo, dados.veiculo.ano)
-            if dados.veiculo
-            else None
-        ),
-    )
-    return OSResponse.de_entidade(os)
+    return await abrir_os_controller(dados, usuario.usuario_id, abrir)
 
 
 @router.get("", responses=_FILTRO_INVALIDO)
@@ -214,17 +197,9 @@ async def listar_os(
 ) -> list[OSResumoResponse]:
     """As OS que atendem a todos os filtros informados, das mais recentes às mais antigas
     (RF-14). Sem filtros, lista todas."""
-    resumos = await listar.executar(
-        CriteriosDaListagem(
-            documento=Documento.de_texto(documento) if documento else None,
-            placa=Placa(placa) if placa else None,
-            status=status,
-            mecanico_id=mecanico_id,
-            abertura_de=abertura_de,
-            abertura_ate=abertura_ate,
-        )
+    return await listar_os_controller(
+        listar, documento, placa, status, mecanico_id, abertura_de, abertura_ate
     )
-    return [OSResumoResponse.de_resumo(resumo) for resumo in resumos]
 
 
 @router.get(
@@ -240,8 +215,7 @@ async def detalhar_os(
 ) -> OSDetalheResponse:
     """Todos os dados da OS, com itens, quantidades reservadas e pendentes, histórico e a
     estimativa de entrega do momento da consulta (RF-15, RF-25)."""
-    detalhe = await detalhar.executar(id, datetime.now(UTC))
-    return OSDetalheResponse.de_detalhe(detalhe)
+    return await detalhar_os_controller(id, datetime.now(UTC), detalhar)
 
 
 @router.post(

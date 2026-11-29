@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.cliente import ClienteDTO
 from application.use_cases.detalhar_cliente import DetalharCliente
 from domain.entities.cliente import Cliente
 from domain.exceptions import EntidadeNaoEncontrada
@@ -16,7 +17,7 @@ async def test_detalha_cliente_ativo(clientes):
     cliente = _cliente()
     await clientes.salvar(cliente)
 
-    assert await DetalharCliente(clientes).executar(cliente.id) == cliente
+    assert await DetalharCliente(clientes).executar(cliente.id) == ClienteDTO.de_entidade(cliente)
 
 
 async def test_cliente_excluido_nao_e_encontrado(clientes):

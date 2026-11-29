@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, status
 from application.use_cases.gerar_relatorio_de_tempos import GerarRelatorioDeTempos
 from domain.value_objects.perfil_usuario import PerfilUsuario
 from presentation.container import obter_gerar_relatorio_de_tempos
+from presentation.controllers.relatorio import relatorio_de_tempos_medios_controller
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
 from presentation.schemas.relatorio import RelatorioDeTemposResponse
@@ -41,6 +42,4 @@ async def relatorio_de_tempos_medios(
     """Tempos médios das OS finalizadas no período (RF-27), em segundos, agrupados por mês da
     finalização: execução (por mecânico), espera por peça e total. Sem período, considera todas
     as OS finalizadas."""
-    return RelatorioDeTemposResponse.de_relatorio(
-        await gerar.executar(finalizadas_de, finalizadas_ate)
-    )
+    return await relatorio_de_tempos_medios_controller(finalizadas_de, finalizadas_ate, gerar)

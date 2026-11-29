@@ -1,7 +1,7 @@
 from datetime import datetime
 
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOS
 from application.events.event_dispatcher import EventDispatcher
-from application.use_cases.consultar_os_publica import AcompanhamentoDaOS
 from application.use_cases.localizar_os_do_titular import LocalizarOSDoTitular
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 
@@ -31,4 +31,4 @@ class RejeitarOrcamento:
         os.rejeitar_orcamento()
         await self._ordens.salvar(os)
         await self._eventos.despachar(os.collect_domain_events())
-        return AcompanhamentoDaOS(os=os, estimativa_entrega=os.estimar_entrega(momento_consulta))
+        return AcompanhamentoDaOS.de_entidade(os, os.estimar_entrega(momento_consulta))

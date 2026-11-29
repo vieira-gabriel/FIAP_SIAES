@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from application.use_cases.consultar_os_publica import AcompanhamentoDaOS
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOS
 from application.use_cases.localizar_os_do_titular import LocalizarOSDoTitular
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 
@@ -22,4 +22,4 @@ class AprovarOrcamento:
         os = await self._localizar.executar(numero, documento)
         os.aprovar_orcamento()
         await self._ordens.salvar(os)
-        return AcompanhamentoDaOS(os=os, estimativa_entrega=os.estimar_entrega(momento_consulta))
+        return AcompanhamentoDaOS.de_entidade(os, os.estimar_entrega(momento_consulta))

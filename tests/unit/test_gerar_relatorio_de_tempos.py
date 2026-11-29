@@ -3,11 +3,8 @@ from uuid import uuid4
 
 import pytest
 
-from application.use_cases.gerar_relatorio_de_tempos import (
-    GerarRelatorioDeTempos,
-    TempoMedio,
-    TempoMedioDoMecanico,
-)
+from application.dtos.relatorio import TempoMedio, TempoMedioDoMecanico
+from application.use_cases.gerar_relatorio_de_tempos import GerarRelatorioDeTempos
 from domain.entities.historico_status_os import HistoricoStatusOS
 from domain.entities.ordem_servico import OrdemServico
 from domain.entities.usuario import Usuario

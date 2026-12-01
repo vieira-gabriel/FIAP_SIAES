@@ -315,12 +315,14 @@ obter_excluir_veiculo = _com_repositorio_de_veiculos(ExcluirVeiculo)
 def _com_abertura_de_os[T](
     caso_de_uso: Callable[..., T],
 ) -> Callable[[Request], AsyncIterator[T]]:
-    """Cliente, veículo e OS na mesma sessão: a abertura grava tudo ou nada (RNF-08)."""
+    """Cliente, veículo, OS e itens na mesma sessão: a abertura grava tudo ou nada (RNF-08)."""
     return _por_requisicao(
         lambda sessao, _: caso_de_uso(
             PostgresClienteRepository(sessao),
             PostgresVeiculoRepository(sessao),
             PostgresOrdemServicoRepository(sessao),
+            PostgresServicoRepository(sessao),
+            PostgresPecaRepository(sessao),
         )
     )
 

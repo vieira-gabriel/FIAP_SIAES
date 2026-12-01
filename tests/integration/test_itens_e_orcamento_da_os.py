@@ -284,16 +284,24 @@ async def test_item_repetido_responde_422(cliente_http, mecanico, os_em_diagnost
     assert (servico_repetido.status_code, peca_repetida.status_code) == (422, 422)
 
 
-async def test_inclusao_fora_de_em_diagnostico_responde_422(
+async def test_inclusao_e_remocao_em_recebida_sao_permitidas(
     cliente_http, mecanico, os_recebida, servico, peca
 ):
     servico_em_recebida = await _incluir_servico(
         cliente_http, mecanico, os_recebida["id"], servico["id"]
     )
     peca_em_recebida = await _incluir_peca(cliente_http, mecanico, os_recebida["id"], peca["id"])
+    remover_servico = await cliente_http.delete(
+        f"/ordens-servico/{os_recebida['id']}/servicos/{servico['id']}",
+        headers=_cabecalho(mecanico),
+    )
+    remover_peca = await cliente_http.delete(
+        f"/ordens-servico/{os_recebida['id']}/pecas/{peca['id']}",
+        headers=_cabecalho(mecanico),
+    )
 
-    assert (servico_em_recebida.status_code, peca_em_recebida.status_code) == (422, 422)
-    assert servico_em_recebida.json()["codigo"] == "REGRA_DE_NEGOCIO_VIOLADA"
+    assert (servico_em_recebida.status_code, peca_em_recebida.status_code) == (201, 201)
+    assert (remover_servico.status_code, remover_peca.status_code) == (204, 204)
 
 
 async def test_depois_da_conclusao_nao_inclui_nem_remove_itens(

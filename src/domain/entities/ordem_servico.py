@@ -426,7 +426,7 @@ class OrdemServico:
         return item
 
     def _exigir_itens_editaveis(self) -> None:
-        if self.status != StatusOS.EM_DIAGNOSTICO:
+        if self.status not in (StatusOS.RECEBIDA, StatusOS.EM_DIAGNOSTICO):
             raise ItensBloqueados(self.status)
 
     def _descartar_pendencias(self) -> None:

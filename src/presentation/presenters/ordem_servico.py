@@ -1,5 +1,6 @@
 from application.dtos.ordem_servico import (
     DetalheDaOrdemServico,
+    ListagemDeOrdensServico,
     OrdemServicoDTO,
     ResumoDaOrdemServico,
 )
@@ -9,6 +10,7 @@ from presentation.schemas.ordem_servico import (
     ItemServicoResponse,
     OrcamentoResponse,
     OSDetalheResponse,
+    OSListaResponse,
     OSResponse,
     OSResumoResponse,
     RegistroHistoricoResponse,
@@ -42,8 +44,13 @@ def apresentar_resumo_os(resumo: ResumoDaOrdemServico) -> OSResumoResponse:
     )
 
 
-def apresentar_resumos_os(resumos: list[ResumoDaOrdemServico]) -> list[OSResumoResponse]:
-    return [apresentar_resumo_os(resumo) for resumo in resumos]
+def apresentar_listagem_os(listagem: ListagemDeOrdensServico) -> OSListaResponse:
+    return OSListaResponse(
+        itens=[apresentar_resumo_os(resumo) for resumo in listagem.itens],
+        total=listagem.total,
+        limit=listagem.limit,
+        offset=listagem.offset,
+    )
 
 
 def apresentar_detalhe_os(detalhe: DetalheDaOrdemServico) -> OSDetalheResponse:

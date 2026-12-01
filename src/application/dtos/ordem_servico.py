@@ -22,6 +22,8 @@ class CriteriosDaListagem:
     mecanico_id: UUID | None = None
     abertura_de: datetime | None = None
     abertura_ate: datetime | None = None
+    limit: int = 50
+    offset: int = 0
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,16 @@ class ResumoDaOrdemServico:
             data_abertura=os.data_abertura,
             valor_total=os.orcamento.total.valor if os.orcamento else None,
         )
+
+
+@dataclass(frozen=True)
+class ListagemDeOrdensServico:
+    """Página da listagem de OS com o total da consulta (RF-14, ADR 0005)."""
+
+    itens: tuple[ResumoDaOrdemServico, ...]
+    total: int
+    limit: int
+    offset: int
 
 
 @dataclass(frozen=True)

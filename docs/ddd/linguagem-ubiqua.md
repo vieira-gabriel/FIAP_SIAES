@@ -90,7 +90,7 @@ Este documento estabelece a **Linguagem Ubíqua** do sistema de gestão da ofici
 
 O coração do sistema é a máquina de estados da Ordem de Serviço. O enunciado define seis status; o sistema acrescenta `AGUARDANDO_PECA`, `AGUARDANDO_EXECUCAO` e `CANCELADA` (justificativa na seção 5 de `docs/requisitos-funcionais.md`).
 
-1. **`RECEBIDA`**: OS aberta pelo Atendente com identificação do cliente e veículo.
+1. **`RECEBIDA`**: OS aberta pelo Atendente com identificação do cliente e veículo (e itens opcionais). Permite incluir e remover serviços e peças desde a abertura até o fim do diagnóstico (RF-13, RF-17, ADR 0004).
 2. **`EM_DIAGNOSTICO`**: Transição acionada quando o Mecânico se atribui à OS para avaliar o veículo e listar itens necessários.
 3. **`AGUARDANDO_APROVACAO`**: Orçamento gerado com preços congelados; reserva das peças com saldo e registro das peças pendentes; disponibilizado no portal público do cliente.
 4. **`AGUARDANDO_PECA`**: Cliente aprovou o orçamento, mas ainda há peças pendentes; a OS espera a reposição do estoque.
@@ -117,6 +117,8 @@ Apenas as transições abaixo são permitidas pelo agregado `OrdemServico`; qual
 | `RECEBIDA` a `EM_EXECUCAO` | `CANCELADA` | `cancelar(usuario_id, motivo)` | Gerente | RF-23, RF-18 |
 
 Toda transição gera um registro no Histórico de Status (RF-24), com a origem conforme a coluna "Quem executa": Atendente, Mecânico e Gerente gravam `USUARIO` e o identificador do usuário, o Cliente grava `CLIENTE` e o Sistema grava `SISTEMA`, ambos sem usuário. A abertura gera o primeiro registro, sem status anterior.
+
+A inclusão e a remoção de serviços e peças são permitidas nos status `RECEBIDA` e `EM_DIAGNOSTICO`; a partir de `AGUARDANDO_APROVACAO`, os itens ficam bloqueados (`ItensBloqueados`, RF-17, ADR 0004).
 
 ---
 

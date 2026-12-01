@@ -72,49 +72,55 @@ def _listar(clientes, veiculos, ordens, usuarios, **criterios):
 
 
 async def test_sem_criterios_lista_todas_as_os(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(clientes, veiculos, ordens, usuarios)
+    listagem = await _listar(clientes, veiculos, ordens, usuarios)
 
-    assert {r.id for r in resumos} == {cenario["recebida"].id, cenario["em_diagnostico"].id}
+    assert [r.id for r in listagem.itens] == [
+        cenario["em_diagnostico"].id,
+        cenario["recebida"].id,
+    ]
+    assert listagem.total == 2
+    assert listagem.limit == 50
+    assert listagem.offset == 0
 
 
 async def test_resumo_traz_cliente_veiculo_e_mecanico(
     clientes, veiculos, ordens, usuarios, cenario
 ):
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.EM_DIAGNOSTICO)
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.EM_DIAGNOSTICO)
 
-    (resumo,) = resumos
+    (resumo,) = listagem.itens
     assert resumo.cliente_nome == cenario["jose"].nome
     assert resumo.placa == cenario["veiculo_jose"].placa.valor
     assert resumo.mecanico_nome == cenario["mecanico"].nome
 
 
 async def test_filtra_por_status(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.RECEBIDA)
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, status=StatusOS.RECEBIDA)
 
-    assert [r.id for r in resumos] == [cenario["recebida"].id]
+    assert [r.id for r in listagem.itens] == [cenario["recebida"].id]
 
 
 async def test_filtra_por_mecanico(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(
+    listagem = await _listar(
         clientes, veiculos, ordens, usuarios, mecanico_id=cenario["mecanico"].id
     )
 
-    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
-    assert resumos[0].mecanico_nome == cenario["mecanico"].nome
+    assert [r.id for r in listagem.itens] == [cenario["em_diagnostico"].id]
+    assert listagem.itens[0].mecanico_nome == cenario["mecanico"].nome
 
 
 async def test_filtra_pelo_documento_do_cliente(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(
+    listagem = await _listar(
         clientes, veiculos, ordens, usuarios, documento=Documento.de_texto(CPF_MARIA)
     )
 
-    assert [r.id for r in resumos] == [cenario["recebida"].id]
+    assert [r.id for r in listagem.itens] == [cenario["recebida"].id]
 
 
 async def test_filtra_pela_placa_do_veiculo(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
+    assert [r.id for r in listagem.itens] == [cenario["em_diagnostico"].id]
 
 
 async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
@@ -123,9 +129,9 @@ async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
     cenario["veiculo_jose"].excluir()
     await veiculos.salvar(cenario["veiculo_jose"])
 
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert [r.id for r in resumos] == [cenario["em_diagnostico"].id]
+    assert [r.id for r in listagem.itens] == [cenario["em_diagnostico"].id]
 
 
 async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
@@ -138,31 +144,33 @@ async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
     await veiculos.salvar(novo)
     os_do_novo = await _os(ordens, "529-0B1C2D3E", maria, novo)
 
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("DEF2G34"))
 
-    assert {r.id for r in resumos} == {cenario["em_diagnostico"].id, os_do_novo.id}
+    assert {r.id for r in listagem.itens} == {cenario["em_diagnostico"].id, os_do_novo.id}
 
 
 async def test_documento_sem_cliente_cadastrado_devolve_lista_vazia(
     clientes, veiculos, ordens, usuarios, cenario
 ):
-    resumos = await _listar(
+    listagem = await _listar(
         clientes, veiculos, ordens, usuarios, documento=Documento.de_texto("12345678909")
     )
 
-    assert resumos == []
+    assert listagem.itens == ()
+    assert listagem.total == 0
 
 
 async def test_placa_sem_veiculo_cadastrado_devolve_lista_vazia(
     clientes, veiculos, ordens, usuarios, cenario
 ):
-    resumos = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("XYZ9W99"))
+    listagem = await _listar(clientes, veiculos, ordens, usuarios, placa=Placa("XYZ9W99"))
 
-    assert resumos == []
+    assert listagem.itens == ()
+    assert listagem.total == 0
 
 
 async def test_combina_os_filtros(clientes, veiculos, ordens, usuarios, cenario):
-    resumos = await _listar(
+    listagem = await _listar(
         clientes,
         veiculos,
         ordens,
@@ -171,7 +179,8 @@ async def test_combina_os_filtros(clientes, veiculos, ordens, usuarios, cenario)
         status=StatusOS.EM_DIAGNOSTICO,
     )
 
-    assert resumos == []
+    assert listagem.itens == ()
+    assert listagem.total == 0
 
 
 async def test_filtra_pelo_periodo_de_abertura(clientes, veiculos, ordens, usuarios, cenario):
@@ -189,8 +198,8 @@ async def test_filtra_pelo_periodo_de_abertura(clientes, veiculos, ordens, usuar
         clientes, veiculos, ordens, usuarios, abertura_ate=agora - timedelta(days=1)
     )
 
-    assert len(dentro) == 2
-    assert antes == []
+    assert len(dentro.itens) == 2
+    assert antes.itens == ()
 
 
 async def test_periodo_sem_fuso_horario_e_recusado_mesmo_sem_cliente_cadastrado(
@@ -205,3 +214,26 @@ async def test_periodo_sem_fuso_horario_e_recusado_mesmo_sem_cliente_cadastrado(
             documento=Documento.de_texto("12345678909"),
             abertura_de=datetime(2026, 10, 1),
         )
+
+
+async def test_exclui_encerradas_sem_status_e_pagina_por_prioridade(
+    clientes, veiculos, ordens, usuarios, cenario
+):
+    maria = await clientes.buscar_por_documento(Documento.de_texto(CPF_MARIA))
+    veiculo_maria = (await veiculos.listar(maria.id))[0]
+    cancelada = await _os(ordens, "529-DEAD0001", maria, veiculo_maria)
+    cancelada.cancelar(cenario["mecanico"].id, "Desistência")
+    await ordens.salvar(cancelada)
+
+    sem_filtro = await _listar(clientes, veiculos, ordens, usuarios, limit=1, offset=0)
+    segunda_pagina = await _listar(clientes, veiculos, ordens, usuarios, limit=1, offset=1)
+    explicitamente_cancelada = await _listar(
+        clientes, veiculos, ordens, usuarios, status=StatusOS.CANCELADA
+    )
+
+    assert [r.id for r in sem_filtro.itens] == [cenario["em_diagnostico"].id]
+    assert sem_filtro.total == 2
+    assert sem_filtro.limit == 1
+    assert sem_filtro.offset == 0
+    assert [r.id for r in segunda_pagina.itens] == [cenario["recebida"].id]
+    assert [r.id for r in explicitamente_cancelada.itens] == [cancelada.id]

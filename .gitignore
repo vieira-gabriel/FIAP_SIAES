@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Arquivo temporário da criação do Secret do Kubernetes (k8s/README.md)
+segredos.env
 
 # Ambiente virtual e caches do Python
 .venv/

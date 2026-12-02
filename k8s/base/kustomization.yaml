@@ -1,0 +1,20 @@
+# Base comum aos overlays local e aws (ADR 0012). Os overlays trocam a imagem `siaes`, o
+# POSTGRES_HOST e a URL_PUBLICA, e acrescentam o banco (local) e o LoadBalancer.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: siaes
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: siaes
+
+# O secret.example.yaml fica de fora de propósito: o Secret real é criado fora do git (RNF-06).
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment-api.yaml
+  - service-api.yaml
+  - hpa-api.yaml
+  - job-migration.yaml
+  - mailpit.yaml

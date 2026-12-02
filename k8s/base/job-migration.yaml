@@ -1,0 +1,45 @@
+# Aplica as migrations uma vez por deploy, antes do rollout da API (RNF-17, ADR 0012). O Job
+# não muda depois de criado: o CD o apaga e o recria a cada entrega, e o
+# `ttlSecondsAfterFinished` remove o Job concluído.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migration
+  labels:
+    app.kubernetes.io/name: migration
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: migration
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migration
+          image: siaes
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef:
+                name: siaes-config
+            - secretRef:
+                name: siaes-segredos
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

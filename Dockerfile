@@ -32,4 +32,6 @@ USER siaes
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn presentation.main:app --host 0.0.0.0 --port 8000"]
+# A migration roda à parte (serviço `migration` do compose e Job do Kubernetes), para várias
+# réplicas da API não a executarem ao mesmo tempo (ADR 0012).
+CMD ["uvicorn", "presentation.main:app", "--host", "0.0.0.0", "--port", "8000"]

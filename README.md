@@ -112,7 +112,7 @@ O motivo de cada pasta e a regra de dependência entre as camadas estão no [gui
 | API | FastAPI e Uvicorn, com documentação OpenAPI (Swagger) em `/docs` |
 | Banco de dados | PostgreSQL 16 |
 | Acesso ao banco | SQLAlchemy 2.0 no modo assíncrono, com o driver asyncpg |
-| Migrations | Alembic, aplicado na subida do contêiner |
+| Migrations | Alembic, aplicado pelo serviço `migration` do Compose antes da subida da API |
 | Configuração | pydantic-settings, com as variáveis lidas do ambiente (`.env`) |
 | Autenticação | JWT com PyJWT e senhas com hash bcrypt |
 | Rate limiting | SlowAPI, nas rotas públicas |
@@ -131,7 +131,7 @@ O banco escolhido é o **PostgreSQL 16** (RNF-09), pelos seguintes motivos:
 2. **Integridade referencial.** Chaves estrangeiras e restrições de unicidade (como o documento do cliente e o e-mail do usuário) impedem que uma exclusão ou um dado duplicado corrompa o histórico de atendimentos e o estoque. A exclusão de clientes, veículos, serviços e peças é lógica, para preservar as OS antigas.
 3. **Consistência atômica.** A reserva, a baixa e o estorno de peças alteram ao mesmo tempo a OS e o estoque. As transações ACID garantem que essas alterações aconteçam juntas ou não aconteçam (RNF-08), e o controle de concorrência impede que duas OS reservem o mesmo saldo.
 
-O schema é versionado com o Alembic, em `migrations/`, e aplicado automaticamente antes da subida da API.
+O schema é versionado com o Alembic, em `migrations/`, e aplicado automaticamente, pelo serviço `migration` do Compose, antes da subida da API.
 
 ## Pré-requisitos
 
@@ -179,7 +179,7 @@ As demais variáveis já vêm com valores que funcionam no Docker Compose.
 docker compose up --build
 ```
 
-Na subida, o container `app` aplica as migrations do banco e cria o Gerente padrão (e os usuários e os dados de demonstração, com `SEED_DEMO=true`). A aplicação está pronta quando os dois serviços aparecem como `healthy` em `docker compose ps` e o `http://localhost:8000/health` responde `{"status": "online", "banco": "disponivel", ...}`.
+Na subida, o container `migration` aplica as migrations do banco e termina; em seguida, o container `app` sobe e cria o Gerente padrão (e os usuários e os dados de demonstração, com `SEED_DEMO=true`). A aplicação está pronta quando os dois serviços aparecem como `healthy` em `docker compose ps` e o `http://localhost:8000/health` responde `{"status": "online", "banco": "disponivel", ...}`.
 
 **Para parar:**
 

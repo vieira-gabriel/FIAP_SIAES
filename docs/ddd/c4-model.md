@@ -99,7 +99,7 @@ flowchart TD
 
 ## 4. Nível 3: Diagrama de Componentes (Component Diagram)
 
-O Diagrama de Componentes descreve a organização interna do contêiner da aplicação Python, evidenciando o desacoplamento das camadas da **Clean / Layered Architecture** com a entrada centralizada em `src/presentation/`.
+O Diagrama de Componentes descreve a organização interna do contêiner da aplicação Python, evidenciando o desacoplamento das camadas da **Clean Architecture leve** (ADR 0002) com a entrada centralizada em `src/presentation/` (incluindo `controllers/` para conversão de entrada e `presenters/` para formatação de saída) e DTOs imutáveis em `src/application/dtos/`.
 
 ### Diagrama de Componentes (Mermaid)
 
@@ -120,9 +120,12 @@ flowchart TD
         InterfaceWeb["🖥️ middlewares/interface_web.py
 Entrega as páginas de web/ (/oficina/ e /cliente/)
 com CSP e cabeçalhos de segurança; as páginas chamam a API."]
+        Controllers["🔀 controllers/\nConverte schemas de entrada em DTOs/VOs e chama os casos de uso."]
+        Presenters["🎨 presenters/\nConverte DTOs de saída nos schemas HTTP de resposta."]
     end
 
     subgraph APPLICATION ["2. Camada de Aplicação (src/application/)"]
+        DTOs["📄 dtos/\nDTOs imutáveis de entrada e saída (um arquivo por recurso)."]
         CriarOS["⚙️ CriarOS"]
         AtribuirMecanico["⚙️ AtribuirMecanico"]
         FinalizarOrcamento["⚙️ FinalizarOrcamento"]
@@ -525,11 +528,14 @@ src/
 ├── presentation/                  # Nível 3 (Camada de Entrada, Routers HTTP & Middlewares)
 │   ├── main.py                    # Criação do app FastAPI e registro dos routers
 │   ├── container.py               # Montagem das dependências (único ponto que importa infrastructure)
+│   ├── controllers/               # Conversão do schema de entrada em DTO/VO de entrada (ADR 0002)
+│   ├── presenters/                # Conversão do DTO de saída no schema HTTP de resposta (ADR 0002)
 │   ├── routers/                   # Routers FastAPI, um arquivo por recurso (autenticacao, usuarios, clientes, veiculos, servicos, pecas, ordens_servico, acompanhamento_publico, saude)
 │   ├── middlewares/               # JWT Auth & Rate Limiting Guards (Depends / Security), tratamento de erros e entrega da interface web
 │   ├── schemas/                   # Pydantic DTOs, um arquivo por recurso (Validação de Entrada/Saída HTTP)
 │   └── web/                       # Interface web (POC): páginas estáticas da Frente da Loja (oficina/) e da Frente do Cliente (cliente/)
 ├── application/                   # Nível 3 (Camada de Aplicação & Casos de Uso)
+│   ├── dtos/                      # DTOs imutáveis de entrada e saída, um arquivo por recurso (ADR 0002)
 │   ├── use_cases/                 # Serviços de Orquestração (CriarOS, AprovarOrcamento, AutenticarUsuario)
 │   ├── ports/                     # Interfaces Abstratas de Serviços (TokenService, PasswordHasher)
 │   ├── events/                    # Event Dispatcher In-Memory

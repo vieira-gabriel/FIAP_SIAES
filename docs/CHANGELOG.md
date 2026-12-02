@@ -4,6 +4,12 @@ Registro das alterações estruturais e arquiteturais da documentação: camadas
 
 Cada entrada traz a data, o PR, o que mudou e o motivo. As entradas mais recentes ficam no topo.
 
+## 2026-12-02 — PR da issue #202 (overlay local do Kubernetes)
+
+**O que mudou:** nova pasta `k8s/overlays/local/`, com o Postgres em StatefulSet, o metrics-server e a API exposta em `localhost:8080`. A tabela da seção 3 do guia ganhou a linha dos overlays, e `docs/estrutura-de-pastas.md` registra a pasta. O `k8s/README.md` documenta o modo Kubeadm do Docker Desktop como pré-requisito. Detalhes em [ADR 0012](adr/0012-kubernetes-kustomize-e-hpa.md).
+
+**Motivo:** cumprir a tarefa F3-04 do blueprint da Fase 2 (RNF-17). No modo kind do Docker Desktop o cluster não enxerga as imagens locais, e a porta 80 do Windows costuma estar ocupada pelo sistema; as duas limitações apareceram no teste e ficaram registradas.
+
 ## 2026-12-02 — PR da issue #201 (base dos manifestos Kubernetes)
 
 **O que mudou:** nova pasta `k8s/`, com a base do Kustomize (`k8s/base/`) e o `k8s/README.md`. A tabela da seção 3 do guia ganhou a linha dos manifestos Kubernetes, e `docs/estrutura-de-pastas.md` registra a pasta na árvore e na tabela das pastas criadas. Detalhes em [ADR 0012](adr/0012-kubernetes-kustomize-e-hpa.md).

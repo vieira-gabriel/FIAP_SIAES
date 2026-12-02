@@ -1,0 +1,55 @@
+# Overlay do Kubernetes do Docker Desktop, no modo Kubeadm (ADR 0012): Postgres no próprio
+# cluster, metrics-server para o HPA, imagem construída localmente e API em localhost:8080.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Sem `namespace` aqui de propósito: o metrics-server precisa ficar no kube-system. A base já
+# põe os recursos da aplicação no namespace siaes, e o postgres.yaml declara o dele.
+resources:
+  - ../../base
+  - postgres.yaml
+  - https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.7.2/components.yaml
+
+# Imagem do `docker build -t siaes:local .`; com uma tag que não é `latest`, o Kubernetes usa a
+# imagem local sem tentar baixá-la.
+images:
+  - name: siaes
+    newTag: local
+
+patches:
+  # O kubelet do Docker Desktop usa um certificado autoassinado.
+  - target:
+      kind: Deployment
+      name: metrics-server
+      namespace: kube-system
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-insecure-tls
+  # A porta 80 do Windows costuma estar ocupada pelo sistema; a API fica em localhost:8080.
+  - target:
+      kind: Service
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: LoadBalancer
+      - op: replace
+        path: /spec/ports/0/port
+        value: 8080
+  - target:
+      kind: ConfigMap
+      name: siaes-config
+    patch: |-
+      - op: replace
+        path: /data/URL_PUBLICA
+        value: http://localhost:8080
+  # No primeiro apply o Postgres ainda está inicializando o volume; mais tentativas dão tempo
+  # a ele antes de o Job desistir.
+  - target:
+      kind: Job
+      name: migration
+    patch: |-
+      - op: replace
+        path: /spec/backoffLimit
+        value: 6

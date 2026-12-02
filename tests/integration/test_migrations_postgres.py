@@ -3,6 +3,7 @@ from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import text
 
+import infrastructure.database.notificacao_orcamento_model  # noqa: F401
 import infrastructure.database.usuario_model  # noqa: F401
 from infrastructure.database.base import Base
 

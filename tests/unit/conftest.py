@@ -5,6 +5,7 @@ from application.ports.password_hasher import PasswordHasher
 from domain.events.saldo_peca_atualizado_event import SaldoPecaAtualizadoEvent
 from domain.repositories.cliente_repository import ClienteRepository
 from domain.repositories.estoque_repository import EstoqueRepository
+from domain.repositories.notificacao_orcamento_repository import NotificacaoOrcamentoRepository
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 from domain.repositories.peca_repository import PecaRepository
 from domain.repositories.servico_repository import ServicoRepository
@@ -121,6 +122,22 @@ class ServicoRepositoryEmMemoria(ServicoRepository):
 @pytest.fixture
 def servicos() -> ServicoRepositoryEmMemoria:
     return ServicoRepositoryEmMemoria()
+
+
+class NotificacaoOrcamentoRepositoryEmMemoria(NotificacaoOrcamentoRepository):
+    def __init__(self):
+        self.dados = {}
+
+    async def salvar(self, notificacao):
+        self.dados[notificacao.id_notificacao] = notificacao
+
+    async def buscar_por_id_notificacao(self, id_notificacao):
+        return self.dados.get(id_notificacao)
+
+
+@pytest.fixture
+def notificacoes_orcamento() -> NotificacaoOrcamentoRepositoryEmMemoria:
+    return NotificacaoOrcamentoRepositoryEmMemoria()
 
 
 class PecaRepositoryEmMemoria(PecaRepository):

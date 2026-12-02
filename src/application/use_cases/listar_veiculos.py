@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.veiculo import Veiculo
+from application.dtos.veiculo import VeiculoDTO
 from domain.repositories.veiculo_repository import VeiculoRepository
 
 
@@ -10,5 +10,7 @@ class ListarVeiculos:
     def __init__(self, veiculos: VeiculoRepository):
         self._veiculos = veiculos
 
-    async def executar(self, cliente_id: UUID | None = None) -> list[Veiculo]:
-        return await self._veiculos.listar(cliente_id)
+    async def executar(self, cliente_id: UUID | None = None) -> list[VeiculoDTO]:
+        return [
+            VeiculoDTO.de_entidade(veiculo) for veiculo in await self._veiculos.listar(cliente_id)
+        ]

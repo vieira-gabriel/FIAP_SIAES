@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.cliente import Cliente
+from application.dtos.cliente import ClienteDTO
 from domain.repositories.cliente_repository import ClienteRepository
 
 
@@ -10,5 +10,5 @@ class DetalharCliente:
     def __init__(self, clientes: ClienteRepository):
         self._clientes = clientes
 
-    async def executar(self, id: UUID) -> Cliente:
-        return await self._clientes.buscar_ativo_por_id(id)
+    async def executar(self, id: UUID) -> ClienteDTO:
+        return ClienteDTO.de_entidade(await self._clientes.buscar_ativo_por_id(id))

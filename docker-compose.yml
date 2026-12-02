@@ -34,6 +34,14 @@ services:
       retries: 3
       start_period: 10s
 
+  # Recebe os e-mails ao cliente (RF-29) sem enviá-los para fora; interface em localhost:8025.
+  # Publicado só em 127.0.0.1, porque as mensagens trazem dados do cliente.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
   db:
     image: postgres:16
     environment:

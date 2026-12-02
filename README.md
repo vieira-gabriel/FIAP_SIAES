@@ -90,7 +90,7 @@ A arquitetura está documentada nos quatro níveis do [modelo C4](docs/ddd/c4-mo
 │   └── desempenho/           Cenário do Locust (RNF-10)
 ├── docs/
 │   ├── ddd/                  Event Storming, Linguagem Ubíqua e modelo C4
-│   ├── evidencias/           Cobertura de testes e teste de desempenho
+│   ├── evidencias/           Cobertura de testes, teste de desempenho e escala do HPA
 │   └── security/             Análise de vulnerabilidades e revisão de segredos
 ├── .github/workflows/        Pipeline de CI
 ├── .env.example              Variáveis de ambiente, sem valores reais
@@ -335,5 +335,5 @@ O comando sai com código 1 se o p95 passar de 500 ms ou houver erro. O cenário
 - [Linguagem ubíqua](docs/ddd/linguagem-ubiqua.md)
 - [Modelo C4](docs/ddd/c4-model.md)
 - [Guia de desenvolvimento](docs/guia-de-desenvolvimento.md)
-- Evidências de qualidade: [cobertura de testes](docs/evidencias/cobertura.md) e [desempenho](docs/evidencias/desempenho.md)
+- Evidências de qualidade: [cobertura de testes](docs/evidencias/cobertura.md), [desempenho](docs/evidencias/desempenho.md) e [escala do HPA](docs/evidencias/escala-hpa.md)
 - Segurança: [análise de vulnerabilidades](docs/security/analise-de-vulnerabilidades.md) e [revisão de segredos](docs/security/revisao-de-segredos.md)

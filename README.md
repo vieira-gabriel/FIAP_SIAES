@@ -159,6 +159,7 @@ cp .env.example .env
 | `POSTGRES_USER` e `POSTGRES_PASSWORD` | Usuário e senha do banco, criados pelo container `db` na primeira subida |
 | `JWT_SECRET_KEY` | Chave de assinatura dos tokens; use um texto aleatório e longo |
 | `ADMIN_PASSWORD` | Senha do Gerente padrão, `admin@oficina.com` |
+| `WEBHOOK_API_KEY` | Chave do webhook de decisão do orçamento (RF-28); use um texto aleatório e longo. Passa a ser exigida na subida com o webhook (issue #195) |
 | `SEED_DEMO`, `DEMO_ATENDENTE_PASSWORD` e `DEMO_MECANICO_PASSWORD` | Opcionais: com `SEED_DEMO=true`, as duas senhas passam a ser obrigatórias (veja [Usuários de demonstração](#usuários-de-demonstração)) |
 
 Para gerar uma chave aleatória para o `JWT_SECRET_KEY`, use um dos comandos:
@@ -179,7 +180,7 @@ As demais variáveis já vêm com valores que funcionam no Docker Compose.
 docker compose up --build
 ```
 
-Na subida, o container `migration` aplica as migrations do banco e termina; em seguida, o container `app` sobe e cria o Gerente padrão (e os usuários e os dados de demonstração, com `SEED_DEMO=true`). A aplicação está pronta quando os dois serviços aparecem como `healthy` em `docker compose ps` e o `http://localhost:8000/health` responde `{"status": "online", "banco": "disponivel", ...}`.
+Na subida, o container `migration` aplica as migrations do banco e termina; em seguida, o container `app` sobe e cria o Gerente padrão (e os usuários e os dados de demonstração, com `SEED_DEMO=true`). A aplicação está pronta quando os dois serviços aparecem como `healthy` em `docker compose ps` e o `http://localhost:8000/health` responde `{"status": "online", "banco": "disponivel", ...}`. O container `mailpit` recebe os e-mails enviados ao cliente, sem entregá-los a ninguém, e mostra as mensagens em **http://localhost:8025**.
 
 **Para parar:**
 

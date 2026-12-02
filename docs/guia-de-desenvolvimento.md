@@ -131,6 +131,7 @@ Toda dependência externa segue o mesmo padrão:
 | Relatório de segurança | `docs/security/` | — | relatório da análise de vulnerabilidades (RNF-07) |
 | Evidência de qualidade | `docs/evidencias/` | assunto medido | `cobertura.md` e `cobertura.txt` (RNF-14), relatório do teste de desempenho (RNF-10) |
 | Workflow de CI | `.github/workflows/` (raiz do projeto) | nome do pipeline | `ci.yml` |
+| Manifesto Kubernetes comum aos ambientes | `k8s/base/` (raiz do projeto) | tipo do recurso e componente | `deployment-api.yaml`, `job-migration.yaml` (RNF-17, ADR 0012) |
 | Registro de decisão de arquitetura (ADR) | `docs/adr/` | `NNNN-titulo-em-kebab-case.md` | `0002-clean-architecture-leve.md` |
 | Planejamento e acompanhamento de uma fase do Tech Challenge | `docs/fase<N>/` | assunto do documento | `fase1/roadmap.md`, `fase2/BLUEPRINT-FASE-2.md` |
 

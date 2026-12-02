@@ -1,0 +1,19 @@
+# Variáveis não sensíveis da API e do Job de migration; os segredos ficam no Secret
+# `siaes-segredos` (secret.example.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: siaes-config
+data:
+  # Os overlays apontam para o banco do ambiente: o StatefulSet no local e o RDS na AWS.
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: siaes
+  JWT_EXPIRATION_HOURS: "24"
+  # O limite vale por pod: com N réplicas, o limite efetivo é N vezes este valor (ADR 0012).
+  RATE_LIMIT_PUBLICO: 10/minute
+  SEED_DEMO: "false"
+  SMTP_HOST: mailpit
+  SMTP_PORTA: "1025"
+  EMAIL_REMETENTE: nao-responda@oficina.local
+  URL_PUBLICA: http://localhost

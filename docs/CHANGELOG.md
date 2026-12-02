@@ -4,6 +4,12 @@ Registro das alterações estruturais e arquiteturais da documentação: camadas
 
 Cada entrada traz a data, o PR, o que mudou e o motivo. As entradas mais recentes ficam no topo.
 
+## 2026-12-02 — PR da issue #194 (registro das notificações de decisão do orçamento)
+
+**O que mudou:** a tabela de portas e adaptadores da seção 2.2 do guia ganhou `NotificacaoOrcamentoRepository` e `PostgresNotificacaoOrcamentoRepository`; a decisão "Migrations" da seção 8.1 e `docs/estrutura-de-pastas.md` passaram a citar a migration `0008`, que cria `notificacoes_orcamento`; a seção 5.7 cita a fixture `notificacoes_orcamento`. Detalhes em [ADR 0007](adr/0007-webhook-de-decisao-do-orcamento.md).
+
+**Motivo:** cumprir a tarefa F2-05 do blueprint da Fase 2. A tabela guarda cada notificação recebida pelo webhook e é a base da idempotência do reenvio (RF-28), que a F2-06 usa.
+
 ## 2026-11-29 — PR #227 (verificação da regra de dependência com import-linter)
 
 **O que mudou:** a seção 8.1 do guia ganhou a decisão "Verificação da regra de dependência", documentando os quatro contratos do `import-linter` no `pyproject.toml` e a execução de `PYTHONPATH=src uv run lint-imports` no CI. Detalhes em [ADR 0003](adr/0003-verificacao-da-arquitetura-com-import-linter.md).

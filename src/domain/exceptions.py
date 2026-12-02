@@ -59,6 +59,12 @@ class ServicoInvalido(ValorInvalido):
         self.motivo = motivo
 
 
+class NotificacaoOrcamentoInvalida(ValorInvalido):
+    def __init__(self, motivo: str):
+        super().__init__(f"Notificação de decisão do orçamento inválida: {motivo}")
+        self.motivo = motivo
+
+
 class PecaInvalida(ValorInvalido):
     def __init__(self, motivo: str):
         super().__init__(f"Peça inválida: {motivo}")

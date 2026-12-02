@@ -14,10 +14,14 @@ k8s/
 │   ├── hpa-api.yaml          CPU 60% e memória 80%, de 2 a 6 réplicas
 │   ├── job-migration.yaml    alembic upgrade head, uma vez por deploy
 │   └── mailpit.yaml          Deployment e Service do Mailpit
-└── overlays/                 local (Docker Desktop) e aws (EKS), nas issues #202 e #211
+└── overlays/
+    ├── local/                Kubernetes do Docker Desktop (issue #202)
+    │   ├── kustomization.yaml   imagem siaes:local, API em localhost:8080, metrics-server v0.7.2
+    │   └── postgres.yaml        PostgreSQL 16 em StatefulSet, com os dados num PVC de 1 Gi
+    └── aws/                  EKS, na issue #211
 ```
 
-A base não roda sozinha: a imagem `siaes`, o `POSTGRES_HOST`, a `URL_PUBLICA`, o banco e o acesso externo à API vêm dos overlays.
+A base não roda sozinha: a imagem, o banco e o acesso externo à API vêm dos overlays. A base já aponta o `POSTGRES_HOST` para o Service `postgres` do overlay local; o overlay aws troca o endereço pelo do RDS.
 
 ## Conferir a base
 
@@ -39,6 +43,64 @@ rm segredos.env
 Os comandos funcionam no Git Bash, no WSL, no Linux e no macOS. O `segredos.env` é apagado logo em seguida, porque guarda as senhas em texto puro.
 
 Na AWS, o CD cria o mesmo Secret a partir dos GitHub Secrets do environment `aws` (ADR 0011).
+
+## Cluster local (Docker Desktop)
+
+### Pré-requisitos
+
+- Docker Desktop com o Kubernetes ligado (Settings → Kubernetes → Enable Kubernetes) no modo **Kubeadm**. No modo kind, o cluster não enxerga as imagens construídas com `docker build`, e os pods da API ficam em `ErrImageNeverPull`.
+- `kubectl` no contexto `docker-desktop` (`kubectl config use-context docker-desktop`).
+- O `.env` preenchido, como no Docker Compose.
+- A porta 8080 livre. A porta 80 do Windows costuma estar ocupada pelo próprio sistema, por isso a API fica em `localhost:8080`.
+
+### Subir
+
+Na raiz do projeto:
+
+```bash
+docker build -t siaes:local .
+```
+
+Crie o Secret com os comandos da seção [Secret](#secret) e depois aplique o overlay:
+
+```bash
+kubectl apply -k k8s/overlays/local
+kubectl -n siaes wait --for=condition=complete job/migration --timeout=300s
+kubectl -n siaes rollout status deployment/api --timeout=300s
+```
+
+Na primeira subida, o Postgres ainda está criando o banco quando o Job começa. O Job tenta de novo, até 6 vezes, e os pods da API reiniciam algumas vezes até as tabelas existirem; os dois se resolvem sozinhos em cerca de um minuto.
+
+A API responde em http://localhost:8080 (`/health`, `/docs` e a interface web em `/oficina/`).
+
+### Conferir as métricas e o HPA
+
+```bash
+kubectl top pods -n siaes
+kubectl -n siaes get hpa api
+```
+
+Logo depois da subida, ou depois de os pods da API reiniciarem, o HPA pode mostrar `cpu: <unknown>` por alguns minutos, enquanto o metrics-server junta as primeiras medidas dos pods novos; a memória aparece antes.
+
+### Atualizar depois de mudar o código
+
+A tag `local` não muda, então os pods precisam ser recriados:
+
+```bash
+docker build -t siaes:local .
+kubectl -n siaes delete job migration --ignore-not-found
+kubectl apply -k k8s/overlays/local
+kubectl -n siaes wait --for=condition=complete job/migration --timeout=300s
+kubectl -n siaes rollout restart deployment/api
+```
+
+### Remover
+
+```bash
+kubectl delete -k k8s/overlays/local
+```
+
+O comando apaga o namespace `siaes`, com o Secret e o volume do banco, e o metrics-server do `kube-system`.
 
 ## Migration
 

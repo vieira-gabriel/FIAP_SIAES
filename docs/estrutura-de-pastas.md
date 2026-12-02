@@ -57,7 +57,9 @@ docs/
 ├── fase2/
 └── security/
 k8s/
-└── base/
+├── base/
+└── overlays/
+    └── local/
 ```
 
 ---
@@ -94,7 +96,7 @@ A pasta `src/api/` foi removida, pois a RNF-01 nomeia a camada de entrada como `
 | `docs/adr/` | ADR 0001 — registros de decisão de arquitetura no formato MADR, com o índice e o modelo em `docs/adr/README.md` |
 | `docs/fase1/` e `docs/fase2/` | Planejamento de cada fase do Tech Challenge: o roadmap da Fase 1, e o planejamento e o blueprint da Fase 2 |
 | `.github/workflows/` | Guia de desenvolvimento, seção 8.1 — CI no GitHub Actions (issue #29) |
-| `k8s/` e `k8s/base/` | RNF-17 e ADR 0012 — manifestos Kubernetes com Kustomize; a base comum entrou na issue #201, e os overlays `local` e `aws` entram nas issues #202 e #211 |
+| `k8s/` e `k8s/base/` | RNF-17 e ADR 0012 — manifestos Kubernetes com Kustomize; a base comum entrou na issue #201, o overlay `local` (Kubernetes do Docker Desktop) na issue #202, e o overlay `aws` entra na issue #211 |
 
 A porta do repositório no domínio é o que permite à camada `application` depender de uma abstração, e não da implementação em PostgreSQL, conforme exige a RNF-02.
 

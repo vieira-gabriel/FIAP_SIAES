@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.veiculo import VeiculoDTO
 from application.use_cases.detalhar_veiculo import DetalharVeiculo
 from domain.entities.veiculo import Veiculo
 from domain.exceptions import EntidadeNaoEncontrada
@@ -16,7 +17,7 @@ async def test_detalha_veiculo_ativo(veiculos):
     veiculo = _veiculo()
     await veiculos.salvar(veiculo)
 
-    assert await DetalharVeiculo(veiculos).executar(veiculo.id) == veiculo
+    assert await DetalharVeiculo(veiculos).executar(veiculo.id) == VeiculoDTO.de_entidade(veiculo)
 
 
 async def test_veiculo_excluido_nao_e_encontrado(veiculos):

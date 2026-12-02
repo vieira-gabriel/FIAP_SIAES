@@ -82,6 +82,31 @@ kubectl -n siaes get hpa api
 
 Logo depois da subida, ou depois de os pods da API reiniciarem, o HPA pode mostrar `cpu: <unknown>` por alguns minutos, enquanto o metrics-server junta as primeiras medidas dos pods novos; a memória aparece antes.
 
+### Testar a escala do HPA
+
+O teste usa o cenário do Locust de `tests/desempenho/`, com mais usuários que a medição do RNF-10, para a CPU passar da meta de 60% (150m por pod). Com o cluster no ar e o HPA mostrando a CPU (e não `<unknown>`), acompanhe o HPA num terminal:
+
+```bash
+kubectl -n siaes get hpa api -w
+```
+
+Em outro terminal, na raiz do projeto, dispare a carga. `ADMIN_PASSWORD` é a senha do Gerente padrão, a mesma do Secret:
+
+```bash
+export ADMIN_PASSWORD="$(grep -E '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
+uv run locust -f tests/desempenho/locustfile.py --headless --host http://localhost:8080 \
+  --users 50 --spawn-rate 10 --run-time 5m \
+  --html docs/evidencias/desempenho/relatorio-locust-hpa.html
+```
+
+O esperado:
+
+- **Durante a carga:** as réplicas sobem de 2 até 6 em cerca de 1 minuto.
+- **Depois da carga:** as réplicas só começam a cair cerca de 5 minutos depois, que é a janela de estabilização padrão do HPA. Voltam a 2 em cerca de 10 minutos.
+- **Eventos:** `kubectl -n siaes describe hpa api` lista cada mudança, com o motivo.
+
+O Locust sai com código 1, porque o p95 passa dos 500 ms do RNF-10: a carga satura a CPU de propósito, e esse teste não mede o RNF-10. O resultado registrado está em [docs/evidencias/escala-hpa.md](../docs/evidencias/escala-hpa.md).
+
 ### Atualizar depois de mudar o código
 
 A tag `local` não muda, então os pods precisam ser recriados:

@@ -1,4 +1,4 @@
-from application.dtos.usuario import TokenDTO
+from application.dtos.autenticacao import TokenDTO
 from application.ports.password_hasher import PasswordHasher
 from application.ports.token_service import TokenService
 from domain.exceptions import CredenciaisInvalidas

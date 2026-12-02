@@ -24,11 +24,3 @@ class UsuarioDTO:
             perfil=usuario.perfil,
             ativo=usuario.ativo,
         )
-
-
-@dataclass(frozen=True)
-class TokenDTO:
-    """Token JWT emitido na autenticação (RF-01)."""
-
-    access_token: str
-    token_type: str = "bearer"

@@ -1,6 +1,6 @@
 import pytest
 
-from application.dtos.usuario import TokenDTO
+from application.dtos.autenticacao import TokenDTO
 from application.ports.token_service import TokenService, UsuarioAutenticado
 from application.use_cases.autenticar_usuario import AutenticarUsuario
 from domain.entities.usuario import Usuario

@@ -109,7 +109,7 @@ Toda dependência externa segue o mesmo padrão:
 | Interface de persistência | `src/domain/repositories/` | `<entidade>_repository.py` | `cliente_repository.py` → `class ClienteRepository(ABC)` |
 | Implementação de persistência | `src/infrastructure/repositories/` | `postgres_<entidade>_repository.py` | `postgres_cliente_repository.py` |
 | Caso de uso | `src/application/use_cases/` | verbo + objeto | `aprovar_orcamento.py` → `class AprovarOrcamento` |
-| DTO de entrada ou saída de caso de uso | `src/application/dtos/` | `<recurso>.py` (classes com sufixo `DTO`) | `ordem_servico.py` → `OrdemServicoDTO` (nota: `ResumoDaOrdemServico` e `DetalheDaOrdemServico` mantêm os nomes legados e carregam entidades até a migração do router de OS) |
+| DTO de entrada ou saída de caso de uso | `src/application/dtos/` | `<recurso>.py` (classes com sufixo `DTO`) | `ordem_servico.py` → `OrdemServicoDTO` (nota: `CriteriosDaListagem`, `ResumoDaOrdemServico` e `DetalheDaOrdemServico` mantêm os nomes originais, sem o sufixo `DTO`; `ResumoDaOrdemServico` e `DetalheDaOrdemServico` carregam só dados de saída, sem entidades do domínio) |
 | Controller (entrada HTTP → DTO/VO) | `src/presentation/controllers/` | nome do recurso no singular | `ordem_servico.py` |
 | Presenter (DTO de saída → schema HTTP) | `src/presentation/presenters/` | nome do recurso no singular | `ordem_servico.py` |
 | Interface de serviço técnico | `src/application/ports/` | nome do serviço | `token_service.py` → `class TokenService(ABC)` |
@@ -151,7 +151,7 @@ Se algo não se encaixa em nenhuma linha desta tabela, **não crie uma pasta nov
 * Use os termos da **Linguagem Ubíqua** em português: `OrdemServico`, `Cliente`, `Veiculo`, `Servico`, `Peca`, `Orcamento`, `StatusOS`. Não traduza para o inglês e não invente sinônimos (ex.: não use `Pedido` no lugar de `OrdemServico`).
 * Identificadores sem acentos nem cedilha: `Veiculo`, `Peca`, `Orcamento`.
 * Arquivos e funções em `snake_case`; classes em `PascalCase`; constantes em `UPPER_SNAKE_CASE`.
-* DTOs da camada `application/dtos/` usam o sufixo `DTO` em `PascalCase` (ex.: `OrdemServicoDTO`, `OSCriadaDTO`, `ClienteDTO`). Os DTOs legados `CriteriosDaListagem`, `ResumoDaOrdemServico` e `DetalheDaOrdemServico` mantêm os nomes originais até a migração das rotas de OS.
+* DTOs da camada `application/dtos/` usam o sufixo `DTO` em `PascalCase` (ex.: `OrdemServicoDTO`, `OSCriadaDTO`, `ClienteDTO`). Os DTOs `CriteriosDaListagem`, `ResumoDaOrdemServico` e `DetalheDaOrdemServico` mantêm os nomes originais, sem o sufixo `DTO`, por decisão do grupo: os nomes já aparecem nos casos de uso, nos testes e na documentação (ADR 0002). Os dois últimos carregam só dados de saída, sem entidades do domínio.
 * Os valores de `StatusOS` são exatamente os da seção 5 da Linguagem Ubíqua: `RECEBIDA`, `EM_DIAGNOSTICO`, `AGUARDANDO_APROVACAO`, `AGUARDANDO_PECA`, `AGUARDANDO_EXECUCAO`, `EM_EXECUCAO`, `FINALIZADA`, `ENTREGUE`, `CANCELADA`.
 
 ### 4.2. Imports

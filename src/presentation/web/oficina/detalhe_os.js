@@ -248,7 +248,7 @@ function formularioDeCancelamento(contexto) {
 
 function cartaoDosItens(contexto) {
   const { os, sessao } = contexto;
-  const editavel = os.status === "EM_DIAGNOSTICO" && pode(sessao, OFICINA);
+  const editavel = (os.status === "RECEBIDA" || os.status === "EM_DIAGNOSTICO") && pode(sessao, OFICINA);
   const remover = (tipo, itemId, nome) =>
     el(
       "button",

@@ -4,14 +4,14 @@ from uuid import UUID
 
 
 @dataclass(frozen=True)
-class TempoMedio:
+class TempoMedioDTO:
     periodo: str
     quantidade: int
     tempo_medio: timedelta
 
 
 @dataclass(frozen=True)
-class TempoMedioDoMecanico:
+class TempoMedioDoMecanicoDTO:
     periodo: str
     mecanico_id: UUID
     mecanico_nome: str | None
@@ -20,7 +20,7 @@ class TempoMedioDoMecanico:
 
 
 @dataclass(frozen=True)
-class RelatorioDeTempos:
-    execucao: list[TempoMedioDoMecanico]
-    espera_por_peca: list[TempoMedio]
-    total: list[TempoMedio]
+class RelatorioDeTemposDTO:
+    execucao: tuple[TempoMedioDoMecanicoDTO, ...]
+    espera_por_peca: tuple[TempoMedioDTO, ...]
+    total: tuple[TempoMedioDTO, ...]

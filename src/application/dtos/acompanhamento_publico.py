@@ -12,7 +12,7 @@ class PecaPendenteDTO:
 
 
 @dataclass(frozen=True)
-class AcompanhamentoDaOS:
+class AcompanhamentoDaOSDTO:
     """Visão pública da OS para o cliente (RF-25, RF-26)."""
 
     numero: str
@@ -25,7 +25,7 @@ class AcompanhamentoDaOS:
     @classmethod
     def de_entidade(
         cls, os: OrdemServico, estimativa_entrega: datetime | None
-    ) -> "AcompanhamentoDaOS":
+    ) -> "AcompanhamentoDaOSDTO":
         return cls(
             numero=os.numero.valor,
             status=os.status.value,

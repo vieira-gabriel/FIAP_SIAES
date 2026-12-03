@@ -1,4 +1,8 @@
-from application.dtos.relatorio import RelatorioDeTempos, TempoMedio, TempoMedioDoMecanico
+from application.dtos.relatorio import (
+    RelatorioDeTemposDTO,
+    TempoMedioDoMecanicoDTO,
+    TempoMedioDTO,
+)
 from presentation.schemas.relatorio import (
     RelatorioDeTemposResponse,
     TempoMedioDoMecanicoResponse,
@@ -6,7 +10,7 @@ from presentation.schemas.relatorio import (
 )
 
 
-def _apresentar_tempo_medio(tempo: TempoMedio) -> TempoMedioResponse:
+def _apresentar_tempo_medio(tempo: TempoMedioDTO) -> TempoMedioResponse:
     return TempoMedioResponse(
         periodo=tempo.periodo,
         quantidade_os=tempo.quantidade,
@@ -14,7 +18,7 @@ def _apresentar_tempo_medio(tempo: TempoMedio) -> TempoMedioResponse:
     )
 
 
-def _apresentar_tempo_do_mecanico(tempo: TempoMedioDoMecanico) -> TempoMedioDoMecanicoResponse:
+def _apresentar_tempo_do_mecanico(tempo: TempoMedioDoMecanicoDTO) -> TempoMedioDoMecanicoResponse:
     return TempoMedioDoMecanicoResponse(
         periodo=tempo.periodo,
         quantidade_os=tempo.quantidade,
@@ -24,7 +28,7 @@ def _apresentar_tempo_do_mecanico(tempo: TempoMedioDoMecanico) -> TempoMedioDoMe
     )
 
 
-def apresentar_relatorio_de_tempos(relatorio: RelatorioDeTempos) -> RelatorioDeTemposResponse:
+def apresentar_relatorio_de_tempos(relatorio: RelatorioDeTemposDTO) -> RelatorioDeTemposResponse:
     return RelatorioDeTemposResponse(
         execucao=[_apresentar_tempo_do_mecanico(t) for t in relatorio.execucao],
         espera_por_peca=[_apresentar_tempo_medio(t) for t in relatorio.espera_por_peca],

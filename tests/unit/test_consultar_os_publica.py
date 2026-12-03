@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 
-from application.dtos.acompanhamento_publico import AcompanhamentoDaOS
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOSDTO
 from application.use_cases.consultar_os_publica import ConsultarOSPublica
 from application.use_cases.localizar_os_do_titular import LocalizarOSDoTitular
 from domain.entities.cliente import Cliente
@@ -54,7 +54,9 @@ async def test_devolve_a_os_do_titular_com_a_estimativa_de_entrega(consultar, cl
 
     acompanhamento = await consultar.executar(NUMERO, "529.982.247-25", MOMENTO)
 
-    assert acompanhamento == AcompanhamentoDaOS.de_entidade(os, acompanhamento.estimativa_entrega)
+    assert acompanhamento == AcompanhamentoDaOSDTO.de_entidade(
+        os, acompanhamento.estimativa_entrega
+    )
     assert acompanhamento.estimativa_entrega == MOMENTO + timedelta(hours=1)
 
 
@@ -62,9 +64,9 @@ async def test_devolve_a_os_do_titular_com_a_estimativa_de_entrega(consultar, cl
 async def test_aceita_o_documento_com_ou_sem_pontuacao(consultar, clientes, ordens, documento):
     os = await _os_do_cliente(clientes, ordens)
 
-    assert await consultar.executar(NUMERO, documento, MOMENTO) == AcompanhamentoDaOS.de_entidade(
-        os, os.estimar_entrega(MOMENTO)
-    )
+    assert await consultar.executar(
+        NUMERO, documento, MOMENTO
+    ) == AcompanhamentoDaOSDTO.de_entidade(os, os.estimar_entrega(MOMENTO))
 
 
 async def test_aceita_o_numero_em_minusculas_e_com_espacos(consultar, clientes, ordens):
@@ -72,7 +74,7 @@ async def test_aceita_o_numero_em_minusculas_e_com_espacos(consultar, clientes, 
 
     acompanhamento = await consultar.executar(" 529-7f3a9c2b ", "52998224725", MOMENTO)
 
-    assert acompanhamento == AcompanhamentoDaOS.de_entidade(os, os.estimar_entrega(MOMENTO))
+    assert acompanhamento == AcompanhamentoDaOSDTO.de_entidade(os, os.estimar_entrega(MOMENTO))
 
 
 async def test_titular_pessoa_juridica(consultar, clientes, ordens):
@@ -80,7 +82,7 @@ async def test_titular_pessoa_juridica(consultar, clientes, ordens):
 
     acompanhamento = await consultar.executar(NUMERO, "11.222.333/0001-81", MOMENTO)
 
-    assert acompanhamento == AcompanhamentoDaOS.de_entidade(os, os.estimar_entrega(MOMENTO))
+    assert acompanhamento == AcompanhamentoDaOSDTO.de_entidade(os, os.estimar_entrega(MOMENTO))
 
 
 async def test_cliente_excluido_continua_consultando_a_propria_os(consultar, clientes, ordens):
@@ -91,7 +93,7 @@ async def test_cliente_excluido_continua_consultando_a_propria_os(consultar, cli
 
     assert await consultar.executar(
         NUMERO, "52998224725", MOMENTO
-    ) == AcompanhamentoDaOS.de_entidade(os, os.estimar_entrega(MOMENTO))
+    ) == AcompanhamentoDaOSDTO.de_entidade(os, os.estimar_entrega(MOMENTO))
 
 
 async def test_os_cancelada_continua_consultavel_sem_estimativa(consultar, clientes, ordens):

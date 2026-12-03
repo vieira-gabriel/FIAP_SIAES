@@ -14,6 +14,7 @@ from domain.exceptions import (
     CredenciaisInvalidas,
     EntidadeNaoEncontrada,
     ErroDeDominio,
+    NotificacaoDivergente,
     RegraDeNegocioViolada,
     ValorInvalido,
 )
@@ -28,6 +29,7 @@ _ERROS_DE_DOMINIO: list[tuple[type[ErroDeDominio], int, str]] = [
     (AcessoNegado, status.HTTP_403_FORBIDDEN, "SEM_PERMISSAO"),
     (EntidadeNaoEncontrada, status.HTTP_404_NOT_FOUND, "ENTIDADE_NAO_ENCONTRADA"),
     (RegraDeNegocioViolada, status.HTTP_422_UNPROCESSABLE_CONTENT, "REGRA_DE_NEGOCIO_VIOLADA"),
+    (NotificacaoDivergente, status.HTTP_422_UNPROCESSABLE_CONTENT, "NOTIFICACAO_DIVERGENTE"),
 ]
 
 _CODIGOS_POR_STATUS = {

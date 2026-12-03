@@ -22,6 +22,7 @@ from presentation.container import (
     obter_reativar_usuario,
 )
 from presentation.middlewares.dependencies import exigir_perfis
+from presentation.presenters.usuario import apresentar_usuario, apresentar_usuarios
 from presentation.schemas.erro import ErroResponse
 from presentation.schemas.usuario import (
     SenhaRequest,
@@ -69,8 +70,9 @@ async def cadastrar_usuario(
     ],
 ) -> UsuarioResponse:
     """Cria o acesso de um funcionário com o perfil escolhido; a senha é gravada como hash."""
-    usuario = await cadastrar.executar(dados.nome, dados.email, dados.senha, dados.perfil)
-    return UsuarioResponse.de_entidade(usuario)
+    return apresentar_usuario(
+        await cadastrar.executar(dados.nome, dados.email, dados.senha, dados.perfil)
+    )
 
 
 @router.get("")
@@ -78,7 +80,7 @@ async def listar_usuarios(
     listar: Annotated[ListarUsuarios, Depends(obter_listar_usuarios)],
 ) -> list[UsuarioResponse]:
     """Ativos e desativados, em ordem de nome."""
-    return [UsuarioResponse.de_entidade(usuario) for usuario in await listar.executar()]
+    return apresentar_usuarios(await listar.executar())
 
 
 @router.get("/{id}", responses=_NAO_ENCONTRADO)
@@ -87,7 +89,7 @@ async def detalhar_usuario(
     detalhar: Annotated[DetalharUsuario, Depends(obter_detalhar_usuario)],
 ) -> UsuarioResponse:
     """Dados do usuário, ativo ou desativado, sem a senha (RF-03)."""
-    return UsuarioResponse.de_entidade(await detalhar.executar(id))
+    return apresentar_usuario(await detalhar.executar(id))
 
 
 @router.put("/{id}", responses=_DADOS_INVALIDOS | _NAO_ENCONTRADO | _REGRA_VIOLADA)
@@ -100,10 +102,9 @@ async def atualizar_usuario(
     ],
 ) -> UsuarioResponse:
     """Nome, e-mail e perfil. O Gerente não muda o próprio perfil."""
-    usuario = await atualizar.executar(
-        id, dados.nome, dados.email, dados.perfil, gerente.usuario_id
+    return apresentar_usuario(
+        await atualizar.executar(id, dados.nome, dados.email, dados.perfil, gerente.usuario_id)
     )
-    return UsuarioResponse.de_entidade(usuario)
 
 
 @router.put(

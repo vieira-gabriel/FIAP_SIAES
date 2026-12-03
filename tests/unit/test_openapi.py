@@ -11,6 +11,7 @@ ROTAS_PUBLICAS = {
     ("post", "/acompanhamento/aprovacao"),
     ("post", "/acompanhamento/rejeicao"),
 }
+ROTAS_COM_CHAVE_DE_API = {("post", "/webhooks/orcamento")}
 ROTAS_COM_LIMITE = {
     ("post", "/acompanhamento"),
     ("post", "/acompanhamento/aprovacao"),
@@ -40,17 +41,35 @@ def test_declara_o_esquema_bearer_jwt_para_o_botao_authorize(esquema):
     }
 
 
-def test_so_as_rotas_publicas_ficam_sem_o_esquema_bearer(esquema):
+def _esquemas_de_seguranca(operacao: dict) -> set[str]:
+    return {nome for requisito in operacao.get("security", []) for nome in requisito}
+
+
+def test_so_as_rotas_publicas_e_o_webhook_ficam_sem_o_esquema_bearer(esquema):
     sem_bearer = {
-        (metodo, caminho) for metodo, caminho, op in _operacoes(esquema) if not op.get("security")
+        (metodo, caminho)
+        for metodo, caminho, op in _operacoes(esquema)
+        if "HTTPBearer" not in _esquemas_de_seguranca(op)
     }
 
-    assert sem_bearer == ROTAS_PUBLICAS
+    assert sem_bearer == ROTAS_PUBLICAS | ROTAS_COM_CHAVE_DE_API
+
+
+def test_webhook_declara_a_chave_de_api_no_cabecalho_e_o_401(esquema):
+    assert esquema["components"]["securitySchemes"]["APIKeyHeader"] == {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+    }
+    for metodo, caminho in ROTAS_COM_CHAVE_DE_API:
+        operacao = esquema["paths"][caminho][metodo]
+        assert _esquemas_de_seguranca(operacao) == {"APIKeyHeader"}
+        assert "401" in operacao["responses"]
 
 
 def test_rota_protegida_declara_401_e_403(esquema):
     for metodo, caminho, operacao in _operacoes(esquema):
-        if (metodo, caminho) not in ROTAS_PUBLICAS:
+        if (metodo, caminho) not in ROTAS_PUBLICAS | ROTAS_COM_CHAVE_DE_API:
             assert {"401", "403"} <= set(operacao["responses"]), (metodo, caminho)
 
 

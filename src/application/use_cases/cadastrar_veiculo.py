@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from application.dtos.veiculo import VeiculoDTO
 from domain.entities.veiculo import Veiculo
 from domain.repositories.cliente_repository import ClienteRepository
 from domain.repositories.veiculo_repository import VeiculoRepository
@@ -15,9 +16,9 @@ class CadastrarVeiculo:
 
     async def executar(
         self, cliente_id: UUID, placa: Placa, marca: str, modelo: str, ano: int
-    ) -> Veiculo:
+    ) -> VeiculoDTO:
         cliente = await self._clientes.buscar_ativo_por_id(cliente_id)
         veiculo = Veiculo(cliente_id=cliente.id, placa=placa, marca=marca, modelo=modelo, ano=ano)
         await self._veiculos.garantir_placa_livre(veiculo)
         await self._veiculos.salvar(veiculo)
-        return veiculo
+        return VeiculoDTO.de_entidade(veiculo)

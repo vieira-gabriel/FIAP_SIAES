@@ -22,6 +22,7 @@ from presentation.routers import (
     servicos,
     usuarios,
     veiculos,
+    webhooks,
 )
 
 # Mesma versão do pyproject.toml; o pacote não é instalado na imagem, então não há metadados.
@@ -60,6 +61,7 @@ app.include_router(veiculos.router)
 app.include_router(ordens_servico.router)
 app.include_router(relatorios.router)
 app.include_router(acompanhamento_publico.router)
+app.include_router(webhooks.router)
 registrar_interface_web(app)
 
 

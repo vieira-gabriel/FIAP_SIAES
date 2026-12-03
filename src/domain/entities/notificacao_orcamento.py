@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from domain.exceptions import NotificacaoOrcamentoInvalida
+from domain.exceptions import NotificacaoDivergente, NotificacaoOrcamentoInvalida
 from domain.value_objects.decisao_orcamento import DecisaoOrcamento
 from domain.value_objects.numero_os import NumeroOS
 from domain.value_objects.status_os import StatusOS
@@ -40,3 +40,8 @@ class NotificacaoOrcamento:
             raise NotificacaoOrcamentoInvalida("o status resultante da OS é obrigatório")
         if not isinstance(self.recebida_em, datetime) or self.recebida_em.tzinfo is None:
             raise NotificacaoOrcamentoInvalida("o momento do recebimento precisa do fuso horário")
+
+    def exigir_mesmo_conteudo(self, numero_os: NumeroOS, decisao: DecisaoOrcamento) -> None:
+        """O reenvio só é idempotente com a mesma OS e a mesma decisão (RF-28)."""
+        if (numero_os, decisao) != (self.numero_os, self.decisao):
+            raise NotificacaoDivergente(self.id_notificacao)

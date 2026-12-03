@@ -4,7 +4,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from domain.entities.notificacao_orcamento import NotificacaoOrcamento
-from domain.exceptions import NotificacaoOrcamentoInvalida, ValorInvalido
+from domain.exceptions import (
+    NotificacaoDivergente,
+    NotificacaoOrcamentoInvalida,
+    RegraDeNegocioViolada,
+    ValorInvalido,
+)
 from domain.value_objects.decisao_orcamento import DecisaoOrcamento
 from domain.value_objects.numero_os import NumeroOS
 from domain.value_objects.status_os import StatusOS
@@ -86,3 +91,25 @@ async def test_repositorio_em_memoria_da_fixture_guarda_pelo_identificador(
 
     assert await notificacoes_orcamento.buscar_por_id_notificacao("portal-2026-0001") is notificacao
     assert await notificacoes_orcamento.buscar_por_id_notificacao("outra") is None
+
+
+def test_reenvio_com_a_mesma_os_e_a_mesma_decisao_e_aceito():
+    notificacao = criar_notificacao()
+
+    notificacao.exigir_mesmo_conteudo(NumeroOS("529-7F3A9C2B"), DecisaoOrcamento.APROVADO)
+
+
+@pytest.mark.parametrize(
+    ("numero_os", "decisao"),
+    [
+        (NumeroOS("111-AAAAAAAA"), DecisaoOrcamento.APROVADO),
+        (NumeroOS("529-7F3A9C2B"), DecisaoOrcamento.RECUSADO),
+    ],
+)
+def test_reenvio_com_outra_os_ou_outra_decisao_e_divergente(numero_os, decisao):
+    notificacao = criar_notificacao()
+
+    with pytest.raises(NotificacaoDivergente, match="portal-2026-0001") as erro:
+        notificacao.exigir_mesmo_conteudo(numero_os, decisao)
+
+    assert isinstance(erro.value, RegraDeNegocioViolada)

@@ -1,3 +1,4 @@
+from application.dtos.usuario import UsuarioDTO
 from application.ports.password_hasher import PasswordHasher
 from domain.entities.usuario import Usuario
 from domain.repositories.usuario_repository import UsuarioRepository
@@ -11,7 +12,9 @@ class CadastrarUsuario:
         self._usuarios = usuarios
         self._password_hasher = password_hasher
 
-    async def executar(self, nome: str, email: str, senha: str, perfil: PerfilUsuario) -> Usuario:
+    async def executar(
+        self, nome: str, email: str, senha: str, perfil: PerfilUsuario
+    ) -> UsuarioDTO:
         usuario = Usuario(
             nome=nome,
             email=email,
@@ -20,4 +23,4 @@ class CadastrarUsuario:
         )
         await self._usuarios.garantir_email_livre(usuario)
         await self._usuarios.salvar(usuario)
-        return usuario
+        return UsuarioDTO.de_entidade(usuario)

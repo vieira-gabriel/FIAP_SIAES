@@ -156,10 +156,29 @@ async def test_quantidade_da_peca_precisa_ser_inteiro_maior_que_zero(
     assert (await ordens.buscar_por_id(os.id)).pecas == []
 
 
+@pytest.mark.parametrize("status", [StatusOS.RECEBIDA, StatusOS.EM_DIAGNOSTICO])
+async def test_inclui_e_remove_itens_em_recebida_e_em_diagnostico(
+    incluir_servico, incluir_peca, ordens, servicos, pecas, status
+):
+    servico, peca = _servico(), _peca()
+    await servicos.salvar(servico)
+    await pecas.salvar(peca)
+    os = await _os(ordens, status)
+
+    await incluir_servico.executar(os.id, servico.id)
+    await incluir_peca.executar(os.id, peca.id, 1)
+    assert len(os.servicos) == 1 and len(os.pecas) == 1
+
+    await RemoverServicoDaOS(ordens).executar(os.id, servico.id)
+    await RemoverPecaDaOS(ordens).executar(os.id, peca.id)
+    assert os.servicos == [] and os.pecas == []
+
+
 @pytest.mark.parametrize(
-    "status", [status for status in StatusOS if status is not StatusOS.EM_DIAGNOSTICO]
+    "status",
+    [status for status in StatusOS if status not in (StatusOS.RECEBIDA, StatusOS.EM_DIAGNOSTICO)],
 )
-async def test_so_inclui_e_remove_itens_em_diagnostico(
+async def test_so_inclui_e_remove_itens_em_recebida_ou_em_diagnostico(
     incluir_servico, incluir_peca, ordens, servicos, pecas, status
 ):
     servico, peca = _servico(), _peca()

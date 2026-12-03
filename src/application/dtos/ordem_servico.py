@@ -4,7 +4,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from domain.entities.cliente import Cliente
-from domain.entities.ordem_servico import OrdemServico
+from domain.entities.ordem_servico import ItemPeca, ItemServico, OrdemServico
 from domain.entities.usuario import Usuario
 from domain.entities.veiculo import Veiculo
 from domain.value_objects.documento import Documento
@@ -36,6 +36,8 @@ class OrdemServicoDTO:
     atendente_id: UUID
     mecanico_id: UUID | None
     data_abertura: datetime
+    servicos: tuple["ItemServicoDTO", ...] = ()
+    pecas: tuple["ItemPecaDTO", ...] = ()
 
     @classmethod
     def de_entidade(cls, os: OrdemServico) -> "OrdemServicoDTO":
@@ -48,6 +50,8 @@ class OrdemServicoDTO:
             atendente_id=os.atendente_id,
             mecanico_id=os.mecanico_id,
             data_abertura=os.data_abertura,
+            servicos=tuple(ItemServicoDTO.de_entidade(item) for item in os.servicos),
+            pecas=tuple(ItemPecaDTO.de_entidade(item) for item in os.pecas),
         )
 
 
@@ -105,6 +109,15 @@ class ItemServicoDTO:
     preco_congelado: Decimal
     tempo_estimado_minutos: int
 
+    @classmethod
+    def de_entidade(cls, item: ItemServico) -> "ItemServicoDTO":
+        return cls(
+            servico_id=item.servico_id,
+            nome=item.nome,
+            preco_congelado=item.preco_congelado.valor,
+            tempo_estimado_minutos=item.tempo_estimado_minutos,
+        )
+
 
 @dataclass(frozen=True)
 class ItemPecaDTO:
@@ -115,6 +128,18 @@ class ItemPecaDTO:
     prazo_reposicao_dias: int
     quantidade_reservada: int
     quantidade_pendente: int
+
+    @classmethod
+    def de_entidade(cls, item: ItemPeca) -> "ItemPecaDTO":
+        return cls(
+            peca_id=item.peca_id,
+            nome=item.nome,
+            quantidade=item.quantidade,
+            preco_unitario_congelado=item.preco_unitario_congelado.valor,
+            prazo_reposicao_dias=item.prazo_reposicao_dias,
+            quantidade_reservada=item.quantidade_reservada,
+            quantidade_pendente=item.quantidade_pendente,
+        )
 
 
 @dataclass(frozen=True)
@@ -178,27 +203,8 @@ class DetalheDaOrdemServico:
             ),
             atendente_id=os.atendente_id,
             mecanico_id=os.mecanico_id,
-            servicos=tuple(
-                ItemServicoDTO(
-                    servico_id=item.servico_id,
-                    nome=item.nome,
-                    preco_congelado=item.preco_congelado.valor,
-                    tempo_estimado_minutos=item.tempo_estimado_minutos,
-                )
-                for item in os.servicos
-            ),
-            pecas=tuple(
-                ItemPecaDTO(
-                    peca_id=item.peca_id,
-                    nome=item.nome,
-                    quantidade=item.quantidade,
-                    preco_unitario_congelado=item.preco_unitario_congelado.valor,
-                    prazo_reposicao_dias=item.prazo_reposicao_dias,
-                    quantidade_reservada=item.quantidade_reservada,
-                    quantidade_pendente=item.quantidade_pendente,
-                )
-                for item in os.pecas
-            ),
+            servicos=tuple(ItemServicoDTO.de_entidade(item) for item in os.servicos),
+            pecas=tuple(ItemPecaDTO.de_entidade(item) for item in os.pecas),
             orcamento=(
                 OrcamentoDTO(
                     subtotal_servicos=os.orcamento.subtotal_servicos.valor,

@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
@@ -12,6 +13,8 @@ from domain.exceptions import (
 )
 from domain.repositories.cliente_repository import ClienteRepository
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
+from domain.repositories.peca_repository import PecaRepository
+from domain.repositories.servico_repository import ServicoRepository
 from domain.repositories.veiculo_repository import VeiculoRepository
 from domain.value_objects.documento import Documento
 from domain.value_objects.numero_os import NumeroOS
@@ -34,6 +37,12 @@ class DadosDoNovoVeiculo:
     ano: int
 
 
+@dataclass(frozen=True)
+class ItemPecaNaAbertura:
+    peca_id: UUID
+    quantidade: int
+
+
 class CriarOS:
     """Abertura de OS em `RECEBIDA` (RF-13).
 
@@ -47,10 +56,14 @@ class CriarOS:
         clientes: ClienteRepository,
         veiculos: VeiculoRepository,
         ordens: OrdemServicoRepository,
+        servicos: ServicoRepository,
+        pecas: PecaRepository,
     ):
         self._clientes = clientes
         self._veiculos = veiculos
         self._ordens = ordens
+        self._servicos = servicos
+        self._pecas = pecas
 
     async def executar(
         self,
@@ -59,6 +72,8 @@ class CriarOS:
         atendente_id: UUID,
         cliente_novo: DadosDoNovoCliente | None = None,
         veiculo_novo: DadosDoNovoVeiculo | None = None,
+        servicos_ids: Sequence[UUID] = (),
+        pecas_solicitadas: Sequence[ItemPecaNaAbertura] = (),
     ) -> OrdemServicoDTO:
         cliente = await self._cliente_ou_novo(documento, cliente_novo)
         veiculo = await self._veiculo_ou_novo(cliente, placa, veiculo_novo)
@@ -70,8 +85,26 @@ class CriarOS:
             atendente_id=atendente_id,
             id=os_id,
         )
+        await self._incluir_servicos(os, servicos_ids)
+        await self._incluir_pecas(os, pecas_solicitadas)
         await self._ordens.salvar(os)
         return OrdemServicoDTO.de_entidade(os)
+
+    async def _incluir_servicos(self, os: OrdemServico, servicos_ids: Sequence[UUID]) -> None:
+        for servico_id in servicos_ids:
+            servico = await self._servicos.buscar_por_id(servico_id)
+            if servico is None:
+                raise EntidadeNaoEncontrada("Serviço", servico_id)
+            os.incluir_servico(servico)
+
+    async def _incluir_pecas(
+        self, os: OrdemServico, pecas_solicitadas: Sequence[ItemPecaNaAbertura]
+    ) -> None:
+        for item in pecas_solicitadas:
+            peca = await self._pecas.buscar_por_id(item.peca_id)
+            if peca is None:
+                raise EntidadeNaoEncontrada("Peça", item.peca_id)
+            os.incluir_peca(peca, item.quantidade)
 
     async def _cliente_ou_novo(
         self, documento: Documento, dados: DadosDoNovoCliente | None

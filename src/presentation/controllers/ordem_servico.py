@@ -2,7 +2,12 @@ from datetime import datetime
 from uuid import UUID
 
 from application.dtos.ordem_servico import CriteriosDaListagem
-from application.use_cases.criar_os import CriarOS, DadosDoNovoCliente, DadosDoNovoVeiculo
+from application.use_cases.criar_os import (
+    CriarOS,
+    DadosDoNovoCliente,
+    DadosDoNovoVeiculo,
+    ItemPecaNaAbertura,
+)
 from application.use_cases.detalhar_ordem_servico import DetalharOrdemServico
 from application.use_cases.listar_ordens_servico import ListarOrdensServico
 from domain.value_objects.documento import Documento
@@ -40,6 +45,10 @@ async def abrir_os_controller(
             if dados.veiculo
             else None
         ),
+        servicos_ids=[item.servico_id for item in dados.servicos],
+        pecas_solicitadas=[
+            ItemPecaNaAbertura(item.peca_id, item.quantidade) for item in dados.pecas
+        ],
     )
     return apresentar_os(os)
 

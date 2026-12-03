@@ -13,6 +13,7 @@ VARIAVEIS_VALIDAS = {
     "POSTGRES_PASSWORD": "senha-do-banco",
     "JWT_SECRET_KEY": "chave-de-teste-com-pelo-menos-32-bytes!!",
     "ADMIN_PASSWORD": "senha-do-admin",
+    "WEBHOOK_API_KEY": "chave-do-webhook-de-teste",
 }
 
 OPCIONAIS = [
@@ -71,7 +72,9 @@ def test_variavel_obrigatoria_ausente_impede_o_carregamento(ambiente, nome):
     assert nome in str(erro)
 
 
-@pytest.mark.parametrize("nome", ["POSTGRES_PASSWORD", "JWT_SECRET_KEY", "ADMIN_PASSWORD"])
+@pytest.mark.parametrize(
+    "nome", ["POSTGRES_PASSWORD", "JWT_SECRET_KEY", "ADMIN_PASSWORD", "WEBHOOK_API_KEY"]
+)
 def test_segredo_vazio_como_no_env_example_impede_o_carregamento(ambiente, nome):
     ambiente.setenv(nome, "")
 

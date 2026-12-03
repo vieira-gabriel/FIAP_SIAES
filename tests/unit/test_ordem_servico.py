@@ -28,6 +28,7 @@ from domain.exceptions import (
     TransicaoDeStatusInvalida,
     ValorInvalido,
 )
+from domain.value_objects.decisao_orcamento import DecisaoOrcamento
 from domain.value_objects.numero_os import NumeroOS
 from domain.value_objects.orcamento import Orcamento
 from domain.value_objects.origem_transicao import OrigemTransicao
@@ -691,6 +692,43 @@ def test_rejeitar_orcamento_descarta_as_pendencias_e_mantem_as_reservadas():
 
     assert os.status is StatusOS.CANCELADA
     assert (os.pecas[0].quantidade_reservada, os.pecas[0].quantidade_pendente) == (1, 0)
+
+
+def test_decidir_orcamento_aprovado_aprova_com_origem_cliente_e_sem_usuario():
+    os = os_aguardando_aprovacao_com_peca_pendente()
+
+    os.decidir_orcamento(DecisaoOrcamento.APROVADO)
+
+    registro = os.historico[-1]
+    assert (registro.status_novo, registro.origem, registro.usuario_id) == (
+        StatusOS.AGUARDANDO_PECA,
+        OrigemTransicao.CLIENTE,
+        None,
+    )
+
+
+def test_decidir_orcamento_recusado_cancela_com_origem_cliente_e_estorno():
+    os = os_aguardando_aprovacao_com_peca_pendente()
+
+    os.decidir_orcamento(DecisaoOrcamento.RECUSADO)
+
+    registro = os.historico[-1]
+    assert (registro.status_novo, registro.origem, registro.usuario_id) == (
+        StatusOS.CANCELADA,
+        OrigemTransicao.CLIENTE,
+        None,
+    )
+    assert [type(evento) for evento in os.collect_domain_events()][-1] is OSCanceladaEvent
+
+
+@pytest.mark.parametrize("decisao", list(DecisaoOrcamento))
+def test_decidir_orcamento_so_a_partir_de_aguardando_aprovacao(decisao):
+    os = criar_os(status=StatusOS.EM_DIAGNOSTICO)
+
+    with pytest.raises(TransicaoDeStatusInvalida):
+        os.decidir_orcamento(decisao)
+
+    assert os.status is StatusOS.EM_DIAGNOSTICO
 
 
 def test_cancelar_descarta_as_pendencias_e_mantem_as_reservadas():

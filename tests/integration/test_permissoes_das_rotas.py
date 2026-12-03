@@ -1,7 +1,8 @@
 """Matriz perfis × rotas da Fase 4 com o guard de RBAC real (RF-01, RF-02, RNF-03, RNF-13).
 
-As permissões vêm dos RF-03 a RF-12. Uma rota nova precisa entrar em `ROTAS`, ou em
-`ROTAS_PUBLICAS` se for pública, senão `test_toda_rota_da_aplicacao_esta_na_matriz` falha.
+As permissões vêm dos RF-03 a RF-12. Uma rota nova precisa entrar em `ROTAS`, em
+`ROTAS_PUBLICAS` se for pública ou em `ROTAS_COM_CHAVE_DE_API` se usar a chave do webhook, senão
+`test_toda_rota_da_aplicacao_esta_na_matriz` falha.
 """
 
 import re
@@ -75,6 +76,8 @@ ROTAS_PUBLICAS = {
     ("POST", "/acompanhamento/aprovacao"),
     ("POST", "/acompanhamento/rejeicao"),
 }
+
+ROTAS_COM_CHAVE_DE_API = {("POST", "/webhooks/orcamento")}
 
 AUTORIZADOS = [
     pytest.param(metodo, caminho, perfil, id=f"{perfil} {metodo} {caminho}")
@@ -160,4 +163,15 @@ def test_toda_rota_da_aplicacao_esta_na_matriz():
         for metodo in operacoes
     }
 
-    assert rotas_da_aplicacao == ROTAS_PUBLICAS | {(m, c) for m, c, _ in ROTAS}
+    assert rotas_da_aplicacao == (
+        ROTAS_PUBLICAS | ROTAS_COM_CHAVE_DE_API | {(m, c) for m, c, _ in ROTAS}
+    )
+
+
+@pytest.mark.parametrize(("metodo", "caminho"), sorted(ROTAS_COM_CHAVE_DE_API))
+async def test_token_de_gerente_nao_substitui_a_chave_do_webhook(
+    cliente_http, gerente, metodo, caminho
+):
+    resposta = await _requisitar(cliente_http, metodo, caminho, gerente)
+
+    assert (resposta.status_code, resposta.json()["codigo"]) == (401, "NAO_AUTENTICADO")

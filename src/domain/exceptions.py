@@ -252,6 +252,16 @@ class PlacaJaCadastrada(RegraDeNegocioViolada):
         super().__init__("Já existe um veículo ativo cadastrado com esta placa.")
 
 
+class NotificacaoDivergente(RegraDeNegocioViolada):
+    """O mesmo `id_notificacao` chegou com outra OS ou outra decisão (RF-28, ADR 0007)."""
+
+    def __init__(self, id_notificacao: str):
+        super().__init__(
+            f"A notificação {id_notificacao!r} já foi recebida com outra OS ou outra decisão."
+        )
+        self.id_notificacao = id_notificacao
+
+
 class PecasPendentes(RegraDeNegocioViolada):
     """A OS só sai de `AGUARDANDO_PECA` quando todas as peças estão reservadas (RF-19)."""
 

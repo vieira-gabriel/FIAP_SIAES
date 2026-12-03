@@ -44,6 +44,7 @@ jobs:
       POSTGRES_PASSWORD: senha-do-banco-de-ci
       JWT_SECRET_KEY: chave-de-teste-do-ci-sem-uso-real-0123456789
       ADMIN_PASSWORD: senha-do-admin-de-ci
+      WEBHOOK_API_KEY: chave-do-webhook-de-ci
 
     steps:
       # As actions ficam fixadas pelo SHA do commit, para uma tag alterada não mudar o pipeline.

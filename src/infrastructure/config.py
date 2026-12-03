@@ -42,6 +42,8 @@ class Configuracao(BaseSettings):
 
     rate_limit_publico: TextoObrigatorio = "10/minute"
 
+    webhook_api_key: SegredoObrigatorio
+
     @model_validator(mode="after")
     def _exigir_senhas_de_demonstracao(self) -> Self:
         if not self.seed_demo:

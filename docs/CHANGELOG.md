@@ -4,6 +4,12 @@ Registro das alterações estruturais e arquiteturais da documentação: camadas
 
 Cada entrada traz a data, o PR, o que mudou e o motivo. As entradas mais recentes ficam no topo.
 
+## 2026-12-03 — PR da issue #195 (webhook de decisão do orçamento)
+
+**O que mudou:** a seção 8.1 do guia ganhou a decisão "Webhook de decisão do orçamento (RF-28)", e a decisão "Documentação do Swagger" passou a citar o esquema `APIKeyHeader` do webhook. A seção 5.5 ganhou o código `NOTIFICACAO_DIVERGENTE` e o `401` da chave de API, e a seção 5.6, a regra da autenticação do webhook pela chave. Detalhes em [ADR 0007](adr/0007-webhook-de-decisao-do-orcamento.md).
+
+**Motivo:** cumprir a tarefa F2-06 do blueprint da Fase 2, com as ações do ADR 0007 nas seções 5.5, 5.6 e 8.1 do guia.
+
 ## 2026-12-02 — PR da issue #194 (registro das notificações de decisão do orçamento)
 
 **O que mudou:** a tabela de portas e adaptadores da seção 2.2 do guia ganhou `NotificacaoOrcamentoRepository` e `PostgresNotificacaoOrcamentoRepository`; a decisão "Migrations" da seção 8.1 e `docs/estrutura-de-pastas.md` passaram a citar a migration `0008`, que cria `notificacoes_orcamento`; a seção 5.7 cita a fixture `notificacoes_orcamento`. Detalhes em [ADR 0007](adr/0007-webhook-de-decisao-do-orcamento.md).

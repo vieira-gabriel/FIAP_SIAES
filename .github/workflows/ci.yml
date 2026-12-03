@@ -44,6 +44,11 @@ jobs:
       POSTGRES_PASSWORD: senha-do-banco-de-ci
       JWT_SECRET_KEY: chave-de-teste-do-ci-sem-uso-real-0123456789
       ADMIN_PASSWORD: senha-do-admin-de-ci
+      # Os testes trocam o notificador por um em memória ou por um servidor SMTP local.
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORTA: "1025"
+      EMAIL_REMETENTE: nao-responda@siaes.local
+      URL_PUBLICA: http://localhost:8000
 
     steps:
       # As actions ficam fixadas pelo SHA do commit, para uma tag alterada não mudar o pipeline.

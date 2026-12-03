@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from application.dtos.ordem_servico import ResultadoComNotificacoes
 from application.events.event_dispatcher import EventDispatcher
 from domain.entities.ordem_servico import OrdemServico
 from domain.exceptions import EntidadeNaoEncontrada
@@ -24,7 +25,9 @@ class IniciarExecucao:
         self._usuarios = usuarios
         self._eventos = eventos
 
-    async def executar(self, os_id: UUID, usuario_id: UUID) -> OrdemServico:
+    async def executar(
+        self, os_id: UUID, usuario_id: UUID
+    ) -> ResultadoComNotificacoes[OrdemServico]:
         os = await self._ordens.buscar_por_id(os_id)
         if os is None:
             raise EntidadeNaoEncontrada("Ordem de serviço", os_id)
@@ -32,4 +35,4 @@ class IniciarExecucao:
         os.iniciar_execucao(usuario)
         await self._ordens.salvar(os)
         await self._eventos.despachar(os.collect_domain_events())
-        return os
+        return ResultadoComNotificacoes(os, os.collect_eventos_de_notificacao())

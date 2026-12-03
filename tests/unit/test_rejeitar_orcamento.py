@@ -77,7 +77,10 @@ async def _os(
 async def test_rejeicao_cancela_a_os_com_origem_cliente_e_sem_usuario(rejeitar, clientes, ordens):
     os = await _os(clientes, ordens)
 
-    acompanhamento = await rejeitar.executar(NUMERO, DOCUMENTO, MOMENTO)
+    transicao = await rejeitar.executar(NUMERO, DOCUMENTO, MOMENTO)
+
+    acompanhamento = transicao.resultado
+    assert [aviso.status_novo for aviso in transicao.notificacoes] == [StatusOS.CANCELADA]
 
     assert acompanhamento.os is os
     assert os.status is StatusOS.CANCELADA

@@ -71,7 +71,10 @@ async def test_mecanico_atribuido_inicia_a_execucao_e_as_pecas_recebem_baixa(
     mecanico = await _usuario(usuarios, PerfilUsuario.MECANICO)
     os, estoque = await _os(ordens, estoques, mecanico)
 
-    iniciada = await iniciar.executar(os.id, mecanico.id)
+    transicao = await iniciar.executar(os.id, mecanico.id)
+
+    iniciada = transicao.resultado
+    assert [aviso.status_novo for aviso in transicao.notificacoes] == [StatusOS.EM_EXECUCAO]
 
     assert iniciada.status is StatusOS.EM_EXECUCAO
     assert iniciada.data_inicio_execucao >= ANTES
@@ -85,7 +88,9 @@ async def test_gerente_inicia_a_execucao_de_qualquer_os(iniciar, ordens, usuario
     gerente = await _usuario(usuarios, PerfilUsuario.GERENTE)
     os, estoque = await _os(ordens, estoques, mecanico)
 
-    iniciada = await iniciar.executar(os.id, gerente.id)
+    transicao = await iniciar.executar(os.id, gerente.id)
+
+    iniciada = transicao.resultado
 
     assert iniciada.status is StatusOS.EM_EXECUCAO
     assert estoque.quantidade_fisica == 3

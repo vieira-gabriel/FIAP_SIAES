@@ -26,6 +26,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
 
+from application.ports.notificador_de_status import NotificadorDeStatus
 from domain.entities.usuario import Usuario
 from domain.value_objects.perfil_usuario import PerfilUsuario
 from infrastructure.config import Configuracao, ConfiguracaoInvalida, carregar_configuracao
@@ -115,6 +116,16 @@ def fabrica_de_sessoes(conexao: AsyncConnection) -> async_sessionmaker[AsyncSess
     )
 
 
+class NotificadorDeStatusEmMemoria(NotificadorDeStatus):
+    """Guarda os e-mails em vez de enviá-los: os testes não dependem de um servidor SMTP."""
+
+    def __init__(self):
+        self.enviados: list[dict[str, str]] = []
+
+    async def enviar(self, *, destinatario, assunto, corpo):
+        self.enviados.append({"destinatario": destinatario, "assunto": assunto, "corpo": corpo})
+
+
 @pytest.fixture
 async def cliente_http(
     fabrica_de_sessoes: async_sessionmaker[AsyncSession],
@@ -123,16 +134,23 @@ async def cliente_http(
     """Cliente da aplicação real, com o ciclo de vida executado no mesmo loop do teste.
 
     A fábrica de sessões do container é trocada pela do teste, para as rotas gravarem dentro da
-    transação que é desfeita no final.
+    transação que é desfeita no final. O notificador de status é trocado por um em memória, que
+    a fixture `emails_enviados` expõe.
     """
     # A carga inicial do ciclo de vida grava fora da transação do teste; com o `SEED_DEMO=true`
     # de um `.env` local, os dados de demonstração ficariam no banco e colidiriam com os testes.
     monkeypatch.setenv("SEED_DEMO", "false")
     async with app.router.lifespan_context(app):
         app.state.fabrica_de_sessoes = fabrica_de_sessoes
+        app.state.notificador_de_status = NotificadorDeStatusEmMemoria()
         transporte = ASGITransport(app=app)
         async with AsyncClient(transport=transporte, base_url="http://teste") as cliente:
             yield cliente
+
+
+@pytest.fixture
+def emails_enviados(cliente_http: AsyncClient) -> list[dict[str, str]]:
+    return app.state.notificador_de_status.enviados
 
 
 def _cabecalho(perfil: PerfilUsuario) -> dict[str, str]:

@@ -83,7 +83,10 @@ async def test_rejeicao_no_balcao_cancela_e_devolve_as_reservas(rejeitar, ordens
     await estoques.salvar(estoque)
     os = await _os(ordens, [_item(peca_id, 2, reservada=2)])
 
-    rejeitada = await rejeitar.executar(os.id, ATENDENTE_ID)
+    transicao = await rejeitar.executar(os.id, ATENDENTE_ID)
+
+    rejeitada = transicao.resultado
+    assert [aviso.status_novo for aviso in transicao.notificacoes] == [StatusOS.CANCELADA]
 
     assert rejeitada.status is StatusOS.CANCELADA
     assert (estoque.quantidade_reservada, estoque.saldo_disponivel()) == (0, 5)

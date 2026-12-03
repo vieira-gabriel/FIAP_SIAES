@@ -42,6 +42,14 @@ class Configuracao(BaseSettings):
 
     rate_limit_publico: TextoObrigatorio = "10/minute"
 
+    # E-mail de mudança de status (RF-29). Sem usuário, o envio não autentica, como no Mailpit.
+    smtp_host: TextoObrigatorio
+    smtp_porta: int = Field(gt=0)
+    smtp_usuario: str | None = None
+    smtp_senha: SecretStr | None = None
+    email_remetente: TextoObrigatorio
+    url_publica: TextoObrigatorio
+
     @model_validator(mode="after")
     def _exigir_senhas_de_demonstracao(self) -> Self:
         if not self.seed_demo:

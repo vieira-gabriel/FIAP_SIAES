@@ -59,6 +59,7 @@ from presentation.controllers.ordem_servico import (
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
 from presentation.schemas.ordem_servico import (
+    TABELA_CORRESPONDENCIA_STATUS,
     AbrirOSRequest,
     AtribuirMecanicoRequest,
     CancelarOSRequest,
@@ -216,6 +217,12 @@ async def listar_os(
 
 @router.get(
     "/{id}",
+    description=(
+        "Todos os dados da OS, com itens, quantidades reservadas e pendentes, histórico e a "
+        "estimativa de entrega do momento da consulta (RF-15, RF-25).\n\n"
+        "Correspondência dos status (ADR 0006):\n\n"
+        f"{TABELA_CORRESPONDENCIA_STATUS}"
+    ),
     responses={
         status.HTTP_404_NOT_FOUND: {"model": ErroResponse, "description": "OS não encontrada."}
     },

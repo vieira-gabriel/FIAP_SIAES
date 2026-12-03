@@ -116,3 +116,25 @@ def test_campos_de_identificador_e_filtros_tem_exemplo(esquema):
     assert "ADMIN_PASSWORD" in schemas["LoginRequest"]["properties"]["senha"]["description"]
     parametros = {p["name"]: p for p in esquema["paths"]["/ordens-servico"]["get"]["parameters"]}
     assert all(p.get("description") for p in parametros.values())
+
+
+@pytest.mark.parametrize(
+    ("metodo", "caminho"),
+    [
+        ("post", "/acompanhamento"),
+        ("get", "/ordens-servico/{id}"),
+    ],
+)
+def test_rotas_de_consulta_trazem_tabela_de_correspondencia_de_status(esquema, metodo, caminho):
+    descricao = esquema["paths"][caminho][metodo]["description"]
+    for trecho in [
+        "| Status do enunciado | Status do sistema |",
+        "| Recebida | `RECEBIDA` |",
+        "| Diagnóstico | `EM_DIAGNOSTICO` |",
+        "| Aguardando Aprovação | `AGUARDANDO_APROVACAO` |",
+        "| Execução | `AGUARDANDO_PECA`, `AGUARDANDO_EXECUCAO`, `EM_EXECUCAO` |",
+        "| Finalizada | `FINALIZADA` |",
+        "| Entregue | `ENTREGUE` |",
+        "| (não citado) | `CANCELADA` |",
+    ]:
+        assert trecho in descricao

@@ -6,6 +6,16 @@ from pydantic import BaseModel, Field
 
 _MAIOR_INTEIRO = 2_147_483_647
 
+TABELA_CORRESPONDENCIA_STATUS = """| Status do enunciado | Status do sistema |
+| :-- | :-- |
+| Recebida | `RECEBIDA` |
+| Diagnóstico | `EM_DIAGNOSTICO` |
+| Aguardando Aprovação | `AGUARDANDO_APROVACAO` |
+| Execução | `AGUARDANDO_PECA`, `AGUARDANDO_EXECUCAO`, `EM_EXECUCAO` |
+| Finalizada | `FINALIZADA` |
+| Entregue | `ENTREGUE` |
+| (não citado) | `CANCELADA` |"""
+
 
 class ClienteNovoRequest(BaseModel):
     """Dados para cadastrar o cliente no mesmo fluxo, quando o documento ainda não existe."""

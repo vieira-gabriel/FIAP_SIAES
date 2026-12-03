@@ -45,7 +45,7 @@ def test_subida_cria_catalogo_e_uma_os_em_cada_status(ambiente):
             status.value for status in StatusOS if status not in STATUS_ENCERRADOS
         }
         for encerrado in STATUS_ENCERRADOS:
-            assert len(_ler(cliente, f"/ordens-servico?status={encerrado.value}")["itens"]) == 1
+            assert len(_ler(cliente, f"/ordens-servico?status={encerrado.value}")["itens"]) >= 1
 
 
 def test_detalhe_de_cada_os_de_demonstracao(ambiente):

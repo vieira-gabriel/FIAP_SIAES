@@ -72,7 +72,7 @@ class PostgresOrdemServicoRepository(OrdemServicoRepository):
             or 0
         )
         prioridade = case(
-            {status: indice for indice, status in enumerate(PrioridadeStatusOS.ORDEM)},
+            PrioridadeStatusOS.PESOS,
             value=OrdemServicoModel.status,
             else_=len(PrioridadeStatusOS.ORDEM),
         )

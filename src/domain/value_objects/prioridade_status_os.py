@@ -20,8 +20,8 @@ class PrioridadeStatusOS:
         StatusOS.EM_DIAGNOSTICO,
         StatusOS.RECEBIDA,
     )
-    _PESOS: dict[StatusOS, int] = {status: indice for indice, status in enumerate(ORDEM)}
+    PESOS: dict[StatusOS, int] = {status: indice for indice, status in enumerate(ORDEM)}
 
     @classmethod
     def peso(cls, status: StatusOS) -> int:
-        return cls._PESOS.get(status, len(cls.ORDEM))
+        return cls.PESOS.get(status, len(cls.ORDEM))

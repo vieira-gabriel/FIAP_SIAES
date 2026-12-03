@@ -296,7 +296,7 @@ Os métodos das portas de repositório são `async def`, porque o SQLAlchemy rod
 
 ### 5.4. Criar um Caso de Uso
 
-Um arquivo por caso de uso. O caso de uso recebe as portas pelo construtor e expõe um único método assíncrono `executar`, que recebe DTOs de entrada ou objetos de valor e devolve um **DTO de saída** (`dataclass(frozen=True)` em `src/application/dtos/<recurso>.py`), nunca uma entidade do domínio (ADR 0002).
+Um arquivo por caso de uso. O caso de uso recebe as portas pelo construtor e expõe um único método assíncrono `executar`, que recebe DTOs de entrada ou objetos de valor e devolve um **DTO de saída** (`dataclass(frozen=True)` em `src/application/dtos/<recurso>.py`), ou `None` em comandos sem retorno, nunca uma entidade do domínio (ADR 0002). A única exceção são serviços auxiliares internos da própria camada de aplicação, como `LocalizarOSDoTitular`, chamados apenas por outros casos de uso e nunca diretamente pela camada de apresentação.
 
 ```python
 # src/application/use_cases/criar_os.py (trecho ilustrativo)
@@ -332,9 +332,9 @@ Nenhuma dessas operações pode deixar o saldo disponível negativo (RF-12).
 
 ### 5.5. Criar uma Rota HTTP
 
-1. Defina os DTOs de entrada e saída em `src/presentation/schemas/<recurso>.py` e a rota em `src/presentation/routers/<recurso>.py` (RNF-16).
-2. A rota converte o DTO de entrada, chama o caso de uso e converte o resultado no DTO de saída.
-3. A rota **não contém regra de negócio** e não acessa o repositório diretamente.
+1. Defina os schemas de entrada e saída em `src/presentation/schemas/<recurso>.py`, os presenters em `src/presentation/presenters/<recurso>.py`, os controllers em `src/presentation/controllers/<recurso>.py` (quando houver conversão do schema de entrada em DTO ou objeto de valor) e a rota em `src/presentation/routers/<recurso>.py` (RNF-16, ADR 0002).
+2. O fluxo segue `router → controller → caso de uso → presenter`: o controller converte o schema de entrada, chama o caso de uso e passa o DTO de saída ao presenter (quando não há conversão de entrada, a rota pode chamar o caso de uso e o presenter diretamente).
+3. A rota, o controller e o presenter **não contêm regra de negócio** e não acessam o repositório diretamente.
 4. Use os códigos HTTP `200`, `201`, `400`, `401`, `403`, `404`, `422`, `429` e `500`. `401` indica token ausente ou inválido e `403` indica perfil sem permissão (RNF-03). Exceções do domínio são traduzidas para esses códigos na camada `presentation`.
 5. Basta a rota deixar a exceção do domínio subir: os tratadores de `presentation/middlewares/tratamento_de_erros.py` fazem a tradução, sempre com o corpo `ErroResponse` (`presentation/schemas/erro.py`):
 

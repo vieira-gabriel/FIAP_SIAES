@@ -130,7 +130,7 @@ _ITEM_RECUSADO = {
     status.HTTP_422_UNPROCESSABLE_CONTENT: {
         "model": ErroResponse,
         "description": (
-            "OS fora de `EM_DIAGNOSTICO`, serviço ou peça excluído, item repetido ou "
+            "OS a partir de `AGUARDANDO_APROVACAO`, serviço ou peça excluído, item repetido ou "
             "dados fora do formato."
         ),
     }
@@ -284,7 +284,8 @@ async def incluir_servico(
     _usuario: Annotated[UsuarioAutenticado, Depends(_DIAGNOSTICO)],
     incluir: Annotated[IncluirServicoNaOS, Depends(obter_incluir_servico_na_os, scope="function")],
 ) -> OSItensResponse:
-    """Inclui um serviço ativo do catálogo na OS, que precisa estar em `EM_DIAGNOSTICO` (RF-17)."""
+    """Inclui um serviço ativo do catálogo na OS, que precisa estar em `RECEBIDA` ou
+    `EM_DIAGNOSTICO` (RF-17, ADR 0004)."""
     return OSItensResponse.de_entidade(await incluir.executar(id, dados.servico_id))
 
 
@@ -299,7 +300,8 @@ async def remover_servico(
     _usuario: Annotated[UsuarioAutenticado, Depends(_DIAGNOSTICO)],
     remover: Annotated[RemoverServicoDaOS, Depends(obter_remover_servico_da_os, scope="function")],
 ) -> None:
-    """Tira o serviço da OS, que precisa estar em `EM_DIAGNOSTICO` (RF-17)."""
+    """Tira o serviço da OS, que precisa estar em `RECEBIDA` ou `EM_DIAGNOSTICO`
+    (RF-17, ADR 0004)."""
     await remover.executar(id, servico_id)
 
 
@@ -314,8 +316,9 @@ async def incluir_peca(
     _usuario: Annotated[UsuarioAutenticado, Depends(_DIAGNOSTICO)],
     incluir: Annotated[IncluirPecaNaOS, Depends(obter_incluir_peca_na_os, scope="function")],
 ) -> OSItensResponse:
-    """Inclui uma peça ativa do catálogo na OS, com a quantidade, que precisa estar em
-    `EM_DIAGNOSTICO`. A reserva no estoque só acontece na conclusão do orçamento (RF-17, RF-18)."""
+    """Inclui uma peça ativa do catálogo na OS, com a quantidade, que precisa estar em `RECEBIDA`
+    ou `EM_DIAGNOSTICO`. A reserva no estoque só acontece na conclusão do orçamento
+    (RF-17, RF-18, ADR 0004)."""
     return OSItensResponse.de_entidade(await incluir.executar(id, dados.peca_id, dados.quantidade))
 
 
@@ -330,7 +333,7 @@ async def remover_peca(
     _usuario: Annotated[UsuarioAutenticado, Depends(_DIAGNOSTICO)],
     remover: Annotated[RemoverPecaDaOS, Depends(obter_remover_peca_da_os, scope="function")],
 ) -> None:
-    """Tira a peça da OS, que precisa estar em `EM_DIAGNOSTICO` (RF-17)."""
+    """Tira a peça da OS, que precisa estar em `RECEBIDA` ou `EM_DIAGNOSTICO` (RF-17, ADR 0004)."""
     await remover.executar(id, peca_id)
 
 

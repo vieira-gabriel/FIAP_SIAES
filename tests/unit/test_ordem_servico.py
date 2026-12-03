@@ -37,7 +37,8 @@ from domain.value_objects.quantidade_peca import QuantidadePeca
 from domain.value_objects.status_os import StatusOS
 from domain.value_objects.valor import Valor
 
-STATUS_SEM_EDICAO_DE_ITENS = [s for s in StatusOS if s is not StatusOS.EM_DIAGNOSTICO]
+STATUS_COM_EDICAO_DE_ITENS = (StatusOS.RECEBIDA, StatusOS.EM_DIAGNOSTICO)
+STATUS_SEM_EDICAO_DE_ITENS = [s for s in StatusOS if s not in STATUS_COM_EDICAO_DE_ITENS]
 USUARIO_ID = uuid4()
 
 
@@ -218,8 +219,22 @@ def test_remover_item_que_nao_esta_na_os_levanta_entidade_nao_encontrada():
         os.remover_peca(uuid4())
 
 
+@pytest.mark.parametrize("status", STATUS_COM_EDICAO_DE_ITENS)
+def test_itens_podem_ser_incluidos_e_removidos_em_recebida_e_em_diagnostico(status):
+    os = criar_os(status=status)
+    servico, peca = criar_servico(), criar_peca()
+
+    os.incluir_servico(servico)
+    os.incluir_peca(peca, quantidade=2)
+    assert len(os.servicos) == 1 and len(os.pecas) == 1
+
+    os.remover_servico(servico.id)
+    os.remover_peca(peca.id)
+    assert os.servicos == [] and os.pecas == []
+
+
 @pytest.mark.parametrize("status", STATUS_SEM_EDICAO_DE_ITENS)
-def test_itens_so_podem_ser_alterados_durante_o_diagnostico(status):
+def test_itens_so_podem_ser_alterados_em_recebida_ou_em_diagnostico(status):
     os = criar_os()
     servico, peca = criar_servico(), criar_peca()
     os.incluir_servico(servico)

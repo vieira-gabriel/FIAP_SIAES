@@ -1,7 +1,7 @@
 from datetime import datetime
 
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOSDTO
 from application.events.event_dispatcher import EventDispatcher
-from application.use_cases.consultar_os_publica import AcompanhamentoDaOS
 from application.use_cases.localizar_os_do_titular import LocalizarOSDoTitular
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 
@@ -26,9 +26,9 @@ class RejeitarOrcamento:
 
     async def executar(
         self, numero: str, documento: str, momento_consulta: datetime
-    ) -> AcompanhamentoDaOS:
+    ) -> AcompanhamentoDaOSDTO:
         os = await self._localizar.executar(numero, documento)
         os.rejeitar_orcamento()
         await self._ordens.salvar(os)
         await self._eventos.despachar(os.collect_domain_events())
-        return AcompanhamentoDaOS(os=os, estimativa_entrega=os.estimar_entrega(momento_consulta))
+        return AcompanhamentoDaOSDTO.de_entidade(os, os.estimar_entrega(momento_consulta))

@@ -3,11 +3,8 @@ from uuid import uuid4
 
 import pytest
 
-from application.use_cases.gerar_relatorio_de_tempos import (
-    GerarRelatorioDeTempos,
-    TempoMedio,
-    TempoMedioDoMecanico,
-)
+from application.dtos.relatorio import TempoMedioDoMecanicoDTO, TempoMedioDTO
+from application.use_cases.gerar_relatorio_de_tempos import GerarRelatorioDeTempos
 from domain.entities.historico_status_os import HistoricoStatusOS
 from domain.entities.ordem_servico import OrdemServico
 from domain.entities.usuario import Usuario
@@ -104,11 +101,11 @@ async def test_execucao_e_media_por_mes_e_por_mecanico(gerar, ordens, usuarios):
 
     relatorio = await gerar.executar()
 
-    assert relatorio.execucao == [
-        TempoMedioDoMecanico("2026-10", ana.id, "Ana", 2, timedelta(hours=3)),
-        TempoMedioDoMecanico("2026-10", bruno.id, "Bruno", 1, timedelta(hours=6)),
-        TempoMedioDoMecanico("2026-11", bruno.id, "Bruno", 1, timedelta(hours=8)),
-    ]
+    assert relatorio.execucao == (
+        TempoMedioDoMecanicoDTO("2026-10", ana.id, "Ana", 2, timedelta(hours=3)),
+        TempoMedioDoMecanicoDTO("2026-10", bruno.id, "Bruno", 1, timedelta(hours=6)),
+        TempoMedioDoMecanicoDTO("2026-11", bruno.id, "Bruno", 1, timedelta(hours=8)),
+    )
 
 
 async def test_espera_por_peca_e_media_so_das_os_que_esperaram(gerar, ordens, usuarios):
@@ -116,10 +113,10 @@ async def test_espera_por_peca_e_media_so_das_os_que_esperaram(gerar, ordens, us
 
     relatorio = await gerar.executar()
 
-    assert relatorio.espera_por_peca == [
-        TempoMedio("2026-10", 1, timedelta(hours=3)),
-        TempoMedio("2026-11", 1, timedelta(hours=5)),
-    ]
+    assert relatorio.espera_por_peca == (
+        TempoMedioDTO("2026-10", 1, timedelta(hours=3)),
+        TempoMedioDTO("2026-11", 1, timedelta(hours=5)),
+    )
 
 
 async def test_tempo_total_inclui_as_esperas(gerar, ordens, usuarios):
@@ -128,10 +125,10 @@ async def test_tempo_total_inclui_as_esperas(gerar, ordens, usuarios):
     relatorio = await gerar.executar()
 
     # Outubro: 3 h, 8 h e 7 h (média de 6 h). Novembro: 1 + 5 + 8 = 14 h.
-    assert relatorio.total == [
-        TempoMedio("2026-10", 3, timedelta(hours=6)),
-        TempoMedio("2026-11", 1, timedelta(hours=14)),
-    ]
+    assert relatorio.total == (
+        TempoMedioDTO("2026-10", 3, timedelta(hours=6)),
+        TempoMedioDTO("2026-11", 1, timedelta(hours=14)),
+    )
 
 
 async def test_o_periodo_filtra_pela_data_de_finalizacao(gerar, ordens, usuarios):
@@ -154,7 +151,7 @@ async def test_os_nao_finalizada_fica_fora(gerar, ordens):
 
     relatorio = await gerar.executar()
 
-    assert (relatorio.execucao, relatorio.espera_por_peca, relatorio.total) == ([], [], [])
+    assert (relatorio.execucao, relatorio.espera_por_peca, relatorio.total) == ((), (), ())
 
 
 async def test_mecanico_nao_encontrado_fica_sem_nome(gerar, ordens):

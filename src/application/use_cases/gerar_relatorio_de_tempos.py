@@ -1,36 +1,17 @@
 from collections import defaultdict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from application.dtos.relatorio import (
+    RelatorioDeTemposDTO,
+    TempoMedioDoMecanicoDTO,
+    TempoMedioDTO,
+)
 from domain.entities.ordem_servico import OrdemServico
 from domain.exceptions import OrdemServicoInvalida
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 from domain.repositories.usuario_repository import UsuarioRepository
-
-
-@dataclass(frozen=True)
-class TempoMedio:
-    periodo: str
-    quantidade: int
-    tempo_medio: timedelta
-
-
-@dataclass(frozen=True)
-class TempoMedioDoMecanico:
-    periodo: str
-    mecanico_id: UUID
-    mecanico_nome: str | None
-    quantidade: int
-    tempo_medio: timedelta
-
-
-@dataclass(frozen=True)
-class RelatorioDeTempos:
-    execucao: list[TempoMedioDoMecanico]
-    espera_por_peca: list[TempoMedio]
-    total: list[TempoMedio]
 
 
 class GerarRelatorioDeTempos:
@@ -46,21 +27,21 @@ class GerarRelatorioDeTempos:
 
     async def executar(
         self, finalizadas_de: datetime | None = None, finalizadas_ate: datetime | None = None
-    ) -> RelatorioDeTempos:
+    ) -> RelatorioDeTemposDTO:
         _validar_periodo(finalizadas_de, finalizadas_ate)
         ordens = await self._ordens.listar_finalizadas(finalizadas_de, finalizadas_ate)
         execucao = _medias(
             ordens, lambda os: (_mes(os), os.mecanico_id), lambda os: os.tempo_de_execucao()
         )
         nomes = await self._nomes_dos_mecanicos({mecanico_id for _, mecanico_id in execucao})
-        return RelatorioDeTempos(
-            execucao=[
-                TempoMedioDoMecanico(mes, mecanico_id, nomes.get(mecanico_id), qtd, media)
+        return RelatorioDeTemposDTO(
+            execucao=tuple(
+                TempoMedioDoMecanicoDTO(mes, mecanico_id, nomes.get(mecanico_id), qtd, media)
                 for (mes, mecanico_id), (qtd, media) in sorted(
                     execucao.items(),
                     key=lambda item: (item[0][0], nomes.get(item[0][1], ""), str(item[0][1])),
                 )
-            ],
+            ),
             espera_por_peca=_por_mes(
                 _medias(ordens, _mes, lambda os: os.tempo_de_espera_por_peca())
             ),
@@ -101,5 +82,5 @@ def _medias[C](
     }
 
 
-def _por_mes(medias: dict[str, tuple[int, timedelta]]) -> list[TempoMedio]:
-    return [TempoMedio(mes, qtd, media) for mes, (qtd, media) in sorted(medias.items())]
+def _por_mes(medias: dict[str, tuple[int, timedelta]]) -> tuple[TempoMedioDTO, ...]:
+    return tuple(TempoMedioDTO(mes, qtd, media) for mes, (qtd, media) in sorted(medias.items()))

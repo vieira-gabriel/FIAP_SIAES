@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOSDTO
 from application.events.event_dispatcher import EventDispatcher
 from application.handlers.alocacao_pecas_pendentes_handler import AlocacaoPecasPendentesHandler
 from application.handlers.estorno_reservas_handler import EstornoReservasHandler
@@ -79,7 +80,7 @@ async def test_rejeicao_cancela_a_os_com_origem_cliente_e_sem_usuario(rejeitar, 
 
     acompanhamento = await rejeitar.executar(NUMERO, DOCUMENTO, MOMENTO)
 
-    assert acompanhamento.os is os
+    assert acompanhamento == AcompanhamentoDaOSDTO.de_entidade(os, None)
     assert os.status is StatusOS.CANCELADA
     assert acompanhamento.estimativa_entrega is None
     registro = os.historico[-1]

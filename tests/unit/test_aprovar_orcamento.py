@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.acompanhamento_publico import AcompanhamentoDaOSDTO
 from application.use_cases.aprovar_orcamento import AprovarOrcamento
 from application.use_cases.localizar_os_do_titular import LocalizarOSDoTitular
 from domain.entities.cliente import Cliente
@@ -57,7 +58,9 @@ async def test_aprovacao_sem_pendencia_aguarda_a_execucao(aprovar, clientes, ord
 
     acompanhamento = await aprovar.executar(NUMERO, DOCUMENTO, MOMENTO)
 
-    assert acompanhamento.os is os
+    assert acompanhamento == AcompanhamentoDaOSDTO.de_entidade(
+        os, acompanhamento.estimativa_entrega
+    )
     assert os.status is StatusOS.AGUARDANDO_EXECUCAO
     assert acompanhamento.estimativa_entrega is not None
 

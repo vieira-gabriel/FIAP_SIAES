@@ -50,6 +50,15 @@ jobs:
       # Sem Dependabot (guia, seção 8.1), a atualização delas é manual.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      # Percorre a pasta para um overlay novo, como o aws, entrar sem mudar o workflow. O kubectl
+      # vem instalado no runner.
+      - name: Renderizar os overlays Kubernetes (RNF-19)
+        run: |
+          for overlay in k8s/overlays/*/; do
+            echo "Renderizando $overlay"
+            kubectl kustomize "$overlay" > /dev/null
+          done
+
       # A mesma versão do uv do Dockerfile e do `required-version` do pyproject.toml.
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:

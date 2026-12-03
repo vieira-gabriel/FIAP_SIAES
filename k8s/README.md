@@ -29,6 +29,8 @@ A base não roda sozinha: a imagem, o banco e o acesso externo à API vêm dos o
 kubectl kustomize k8s/base
 ```
 
+O CI renderiza cada overlay de `k8s/overlays/` em todo PR, com `kubectl kustomize`; um overlay que não renderiza faz o job falhar (issue #209).
+
 ## Secret
 
 O Secret `siaes-segredos` nunca vai para o git (RNF-06). No cluster local, ele é criado a partir do `.env`, só com as chaves listadas em `base/secret.example.yaml`:

@@ -1,3 +1,4 @@
+from application.dtos.servico import ServicoDTO
 from application.use_cases.listar_servicos import ListarServicos
 from domain.entities.servico import Servico
 from domain.value_objects.valor import Valor
@@ -21,7 +22,10 @@ async def test_lista_so_os_servicos_ativos_em_ordem_de_nome(servicos):
     for servico in (troca, alinhamento, excluido):
         await servicos.salvar(servico)
 
-    assert await ListarServicos(servicos).executar() == [alinhamento, troca]
+    assert await ListarServicos(servicos).executar() == [
+        ServicoDTO.de_entidade(alinhamento),
+        ServicoDTO.de_entidade(troca),
+    ]
 
 
 async def test_catalogo_vazio(servicos):

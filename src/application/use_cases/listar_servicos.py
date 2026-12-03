@@ -1,4 +1,4 @@
-from domain.entities.servico import Servico
+from application.dtos.servico import ServicoDTO
 from domain.repositories.servico_repository import ServicoRepository
 
 
@@ -8,5 +8,5 @@ class ListarServicos:
     def __init__(self, servicos: ServicoRepository):
         self._servicos = servicos
 
-    async def executar(self) -> list[Servico]:
-        return await self._servicos.listar()
+    async def executar(self) -> list[ServicoDTO]:
+        return [ServicoDTO.de_entidade(servico) for servico in await self._servicos.listar()]

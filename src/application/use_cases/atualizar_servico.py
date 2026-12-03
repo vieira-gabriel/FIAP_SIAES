@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.servico import Servico
+from application.dtos.servico import ServicoDTO
 from domain.repositories.servico_repository import ServicoRepository
 from domain.value_objects.valor import Valor
 
@@ -20,9 +20,9 @@ class AtualizarServico:
         descricao: str,
         valor_base: Valor,
         tempo_estimado_minutos: int,
-    ) -> Servico:
+    ) -> ServicoDTO:
         servico = await self._servicos.buscar_ativo_por_id(id)
         servico.atualizar_dados(codigo, nome, descricao, valor_base, tempo_estimado_minutos)
         await self._servicos.garantir_codigo_livre(servico)
         await self._servicos.salvar(servico)
-        return servico
+        return ServicoDTO.de_entidade(servico)

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.ordem_servico import OrdemServico
+from application.dtos.ordem_servico import OSItensDTO
 from domain.exceptions import EntidadeNaoEncontrada
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 from domain.repositories.peca_repository import PecaRepository
@@ -18,7 +18,7 @@ class IncluirPecaNaOS:
         self._ordens = ordens
         self._pecas = pecas
 
-    async def executar(self, os_id: UUID, peca_id: UUID, quantidade: int) -> OrdemServico:
+    async def executar(self, os_id: UUID, peca_id: UUID, quantidade: int) -> OSItensDTO:
         os = await self._ordens.buscar_por_id(os_id)
         if os is None:
             raise EntidadeNaoEncontrada("Ordem de serviço", os_id)
@@ -27,4 +27,4 @@ class IncluirPecaNaOS:
             raise EntidadeNaoEncontrada("Peça", peca_id)
         os.incluir_peca(peca, quantidade)
         await self._ordens.salvar(os)
-        return os
+        return OSItensDTO.de_entidade(os)

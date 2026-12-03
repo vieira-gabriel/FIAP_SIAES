@@ -52,6 +52,29 @@ class OrdemServicoDTO:
 
 
 @dataclass(frozen=True)
+class OSItensDTO:
+    """Saída da OS após mudança nos itens, orçamento ou execução (RF-17 a RF-22, RF-26)."""
+
+    id: UUID
+    numero: str
+    status: str
+    servicos: tuple["ItemServicoDTO", ...]
+    pecas: tuple["ItemPecaDTO", ...]
+    orcamento: "OrcamentoDTO | None"
+
+    @classmethod
+    def de_entidade(cls, os: OrdemServico) -> "OSItensDTO":
+        return cls(
+            id=os.id,
+            numero=os.numero.valor,
+            status=os.status.value,
+            servicos=_servicos_da_os(os),
+            pecas=_pecas_da_os(os),
+            orcamento=_orcamento_da_os(os),
+        )
+
+
+@dataclass(frozen=True)
 class ResumoDaOrdemServico:
     """Representação de saída da OS na listagem (RF-14)."""
 
@@ -178,36 +201,9 @@ class DetalheDaOrdemServico:
             ),
             atendente_id=os.atendente_id,
             mecanico_id=os.mecanico_id,
-            servicos=tuple(
-                ItemServicoDTO(
-                    servico_id=item.servico_id,
-                    nome=item.nome,
-                    preco_congelado=item.preco_congelado.valor,
-                    tempo_estimado_minutos=item.tempo_estimado_minutos,
-                )
-                for item in os.servicos
-            ),
-            pecas=tuple(
-                ItemPecaDTO(
-                    peca_id=item.peca_id,
-                    nome=item.nome,
-                    quantidade=item.quantidade,
-                    preco_unitario_congelado=item.preco_unitario_congelado.valor,
-                    prazo_reposicao_dias=item.prazo_reposicao_dias,
-                    quantidade_reservada=item.quantidade_reservada,
-                    quantidade_pendente=item.quantidade_pendente,
-                )
-                for item in os.pecas
-            ),
-            orcamento=(
-                OrcamentoDTO(
-                    subtotal_servicos=os.orcamento.subtotal_servicos.valor,
-                    subtotal_pecas=os.orcamento.subtotal_pecas.valor,
-                    total=os.orcamento.total.valor,
-                )
-                if os.orcamento is not None
-                else None
-            ),
+            servicos=_servicos_da_os(os),
+            pecas=_pecas_da_os(os),
+            orcamento=_orcamento_da_os(os),
             estimativa_entrega=estimativa_entrega,
             historico=tuple(
                 RegistroHistoricoDTO(
@@ -221,3 +217,40 @@ class DetalheDaOrdemServico:
                 for r in os.historico
             ),
         )
+
+
+def _servicos_da_os(os: OrdemServico) -> tuple[ItemServicoDTO, ...]:
+    return tuple(
+        ItemServicoDTO(
+            servico_id=item.servico_id,
+            nome=item.nome,
+            preco_congelado=item.preco_congelado.valor,
+            tempo_estimado_minutos=item.tempo_estimado_minutos,
+        )
+        for item in os.servicos
+    )
+
+
+def _pecas_da_os(os: OrdemServico) -> tuple[ItemPecaDTO, ...]:
+    return tuple(
+        ItemPecaDTO(
+            peca_id=item.peca_id,
+            nome=item.nome,
+            quantidade=item.quantidade,
+            preco_unitario_congelado=item.preco_unitario_congelado.valor,
+            prazo_reposicao_dias=item.prazo_reposicao_dias,
+            quantidade_reservada=item.quantidade_reservada,
+            quantidade_pendente=item.quantidade_pendente,
+        )
+        for item in os.pecas
+    )
+
+
+def _orcamento_da_os(os: OrdemServico) -> OrcamentoDTO | None:
+    if os.orcamento is None:
+        return None
+    return OrcamentoDTO(
+        subtotal_servicos=os.orcamento.subtotal_servicos.valor,
+        subtotal_pecas=os.orcamento.subtotal_pecas.valor,
+        total=os.orcamento.total.valor,
+    )

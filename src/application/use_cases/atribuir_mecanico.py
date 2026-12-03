@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.ordem_servico import OrdemServico
+from application.dtos.ordem_servico import OrdemServicoDTO
 from domain.exceptions import EntidadeNaoEncontrada, OrdemServicoInvalida
 from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 from domain.repositories.usuario_repository import UsuarioRepository
@@ -16,7 +16,7 @@ class AtribuirMecanico:
 
     async def executar(
         self, os_id: UUID, mecanico_id: UUID | None, responsavel_id: UUID
-    ) -> OrdemServico:
+    ) -> OrdemServicoDTO:
         if mecanico_id is None:
             raise OrdemServicoInvalida("o mecânico é obrigatório")
         os = await self._ordens.buscar_por_id(os_id)
@@ -26,4 +26,4 @@ class AtribuirMecanico:
         mecanico = await self._usuarios.buscar_existente_por_id(mecanico_id)
         os.atribuir_mecanico(mecanico, responsavel)
         await self._ordens.salvar(os)
-        return os
+        return OrdemServicoDTO.de_entidade(os)

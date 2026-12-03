@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from domain.entities.usuario import Usuario
+from application.dtos.usuario import UsuarioDTO
 from domain.repositories.usuario_repository import UsuarioRepository
 from domain.value_objects.perfil_usuario import PerfilUsuario
 
@@ -13,10 +13,10 @@ class AtualizarUsuario:
 
     async def executar(
         self, id: UUID, nome: str, email: str, perfil: PerfilUsuario, responsavel_id: UUID
-    ) -> Usuario:
+    ) -> UsuarioDTO:
         usuario = await self._usuarios.buscar_existente_por_id(id)
         usuario.atualizar_dados(nome, email)
         usuario.alterar_perfil(perfil, responsavel_id)
         await self._usuarios.garantir_email_livre(usuario)
         await self._usuarios.salvar(usuario)
-        return usuario
+        return UsuarioDTO.de_entidade(usuario)

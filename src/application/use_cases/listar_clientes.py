@@ -1,4 +1,4 @@
-from domain.entities.cliente import Cliente
+from application.dtos.cliente import ClienteDTO
 from domain.repositories.cliente_repository import ClienteRepository
 
 
@@ -8,5 +8,5 @@ class ListarClientes:
     def __init__(self, clientes: ClienteRepository):
         self._clientes = clientes
 
-    async def executar(self) -> list[Cliente]:
-        return await self._clientes.listar()
+    async def executar(self) -> list[ClienteDTO]:
+        return [ClienteDTO.de_entidade(cliente) for cliente in await self._clientes.listar()]

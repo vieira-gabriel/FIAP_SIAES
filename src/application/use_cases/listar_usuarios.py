@@ -1,4 +1,4 @@
-from domain.entities.usuario import Usuario
+from application.dtos.usuario import UsuarioDTO
 from domain.repositories.usuario_repository import UsuarioRepository
 
 
@@ -8,5 +8,5 @@ class ListarUsuarios:
     def __init__(self, usuarios: UsuarioRepository):
         self._usuarios = usuarios
 
-    async def executar(self) -> list[Usuario]:
-        return await self._usuarios.listar()
+    async def executar(self) -> list[UsuarioDTO]:
+        return [UsuarioDTO.de_entidade(usuario) for usuario in await self._usuarios.listar()]

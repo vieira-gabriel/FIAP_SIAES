@@ -13,6 +13,10 @@ VARIAVEIS_VALIDAS = {
     "POSTGRES_PASSWORD": "senha-do-banco",
     "JWT_SECRET_KEY": "chave-de-teste-com-pelo-menos-32-bytes!!",
     "ADMIN_PASSWORD": "senha-do-admin",
+    "SMTP_HOST": "mailpit",
+    "SMTP_PORTA": "1025",
+    "EMAIL_REMETENTE": "nao-responda@siaes.local",
+    "URL_PUBLICA": "http://localhost:8000",
 }
 
 OPCIONAIS = [
@@ -21,6 +25,8 @@ OPCIONAIS = [
     "DEMO_ATENDENTE_PASSWORD",
     "DEMO_MECANICO_PASSWORD",
     "RATE_LIMIT_PUBLICO",
+    "SMTP_USUARIO",
+    "SMTP_SENHA",
 ]
 
 
@@ -140,6 +146,25 @@ def test_aplicacao_inicia_com_configuracao_valida(ambiente, sem_carga_inicial):
         assert estado.fabrica_de_sessoes is not None
         assert estado.password_hasher is not None
         assert estado.verificador_do_banco is not None
+        assert estado.notificador_de_status is not None
+        assert estado.url_publica == VARIAVEIS_VALIDAS["URL_PUBLICA"]
+
+
+def test_smtp_sem_usuario_nao_autentica_como_no_mailpit(ambiente):
+    ambiente.setenv("SMTP_USUARIO", "")
+
+    configuracao = carregar_configuracao()
+
+    assert configuracao.smtp_porta == 1025
+    assert not configuracao.smtp_usuario
+    assert configuracao.smtp_senha is None
+
+
+def test_senha_do_smtp_nao_aparece_na_representacao(ambiente):
+    ambiente.setenv("SMTP_USUARIO", "usuario-smtp")
+    ambiente.setenv("SMTP_SENHA", "senha-do-smtp")
+
+    assert "senha-do-smtp" not in repr(carregar_configuracao())
 
 
 def test_carga_inicial_sem_seed_demo_cria_apenas_o_gerente(ambiente, sem_carga_inicial):

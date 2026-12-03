@@ -93,9 +93,13 @@ async def test_congela_os_valores_vigentes_e_aguarda_a_aprovacao(
     await pecas.salvar(peca)
     os = await _os_em_diagnostico(ordens, [servico], [peca])
 
-    await finalizar.executar(os.id, USUARIO_ID)
+    transicao = await finalizar.executar(os.id, USUARIO_ID)
 
     salva = await ordens.buscar_por_id(os.id)
+    assert transicao.resultado is salva
+    assert [aviso.status_novo for aviso in transicao.notificacoes] == [
+        StatusOS.AGUARDANDO_APROVACAO
+    ]
     assert salva.status is StatusOS.AGUARDANDO_APROVACAO
     assert salva.orcamento.total == Valor("110.00")
     assert salva.historico[-1].usuario_id == USUARIO_ID

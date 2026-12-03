@@ -68,7 +68,10 @@ async def test_cancela_a_os_e_devolve_as_reservas_ao_saldo(cancelar, ordens, est
     await estoques.salvar(estoque)
     os = await _os(ordens, [_item(peca_id, 3, reservada=3)])
 
-    cancelada = await cancelar.executar(os.id, GERENTE_ID, MOTIVO)
+    transicao = await cancelar.executar(os.id, GERENTE_ID, MOTIVO)
+
+    cancelada = transicao.resultado
+    assert [aviso.status_novo for aviso in transicao.notificacoes] == [StatusOS.CANCELADA]
 
     assert cancelada.status is StatusOS.CANCELADA
     assert (estoque.quantidade_reservada, estoque.saldo_disponivel()) == (0, 10)

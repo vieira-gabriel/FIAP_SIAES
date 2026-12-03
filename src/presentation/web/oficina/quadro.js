@@ -71,7 +71,7 @@ export async function mostrarQuadro(alvo, sessao) {
 }
 
 async function carregar(areaDoQuadro, sessao) {
-  const ordens = await chamarApi(
+  const { itens: ordens } = await chamarApi(
     "GET",
     consultaComFiltros("/ordens-servico", {
       placa: filtrosDoQuadro.placa.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""),

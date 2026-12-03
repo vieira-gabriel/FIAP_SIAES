@@ -16,6 +16,7 @@ class FiltroOrdensServico:
     veiculos_ids: frozenset[UUID] | None = None
     abertura_de: datetime | None = None
     abertura_ate: datetime | None = None
+    incluir_encerradas: bool = False
 
     def __post_init__(self):
         for momento in (self.abertura_de, self.abertura_ate):

@@ -234,7 +234,8 @@ class CriarDadosDeDemonstracao:
         """O `momento` é o instante da subida, a partir do qual as datas das OS são recuadas."""
         servicos = {dados.codigo: await self._servico_cadastrado(dados) for dados in _SERVICOS}
         pecas = {dados.codigo_referencia: await self._peca_cadastrada(dados) for dados in _PECAS}
-        if await self._ordens.listar(FiltroOrdensServico()):
+        _, total = await self._ordens.listar(FiltroOrdensServico(incluir_encerradas=True), limit=1)
+        if total > 0:
             return
         atendente = await self._usuarios.buscar_por_email(ATENDENTE_DE_DEMONSTRACAO.email)
         mecanico = await self._usuarios.buscar_por_email(MECANICO_DE_DEMONSTRACAO.email)

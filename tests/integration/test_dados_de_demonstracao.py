@@ -7,6 +7,7 @@ Com `SEED_DEMO=true`, a carga inicial cria o catálogo, os clientes e uma OS em 
 import pytest
 from fastapi.testclient import TestClient
 
+from domain.value_objects.prioridade_status_os import STATUS_ENCERRADOS
 from domain.value_objects.status_os import StatusOS
 from presentation.main import app
 
@@ -37,16 +38,20 @@ def _ler(cliente, caminho) -> list[dict]:
 
 def test_subida_cria_catalogo_e_uma_os_em_cada_status(ambiente):
     with TestClient(app) as cliente:
-        ordens = _ler(cliente, "/ordens-servico")
+        ativas = _ler(cliente, "/ordens-servico")["itens"]
         assert len(_ler(cliente, "/servicos")) == 5
         assert len(_ler(cliente, "/pecas")) == 3
-        assert {os["status"] for os in ordens} == {status.value for status in StatusOS}
+        assert {os["status"] for os in ativas} == {
+            status.value for status in StatusOS if status not in STATUS_ENCERRADOS
+        }
+        for encerrado in STATUS_ENCERRADOS:
+            assert len(_ler(cliente, f"/ordens-servico?status={encerrado.value}")["itens"]) >= 1
 
 
 def test_detalhe_de_cada_os_de_demonstracao(ambiente):
     with TestClient(app) as cliente:
         cabecalho = _cabecalho_do_gerente(cliente)
-        ordens = cliente.get("/ordens-servico", headers=cabecalho).json()
+        ordens = cliente.get("/ordens-servico", headers=cabecalho).json()["itens"]
         for os in ordens:
             resposta = cliente.get(f"/ordens-servico/{os['id']}", headers=cabecalho)
             assert resposta.status_code == 200
@@ -55,8 +60,8 @@ def test_detalhe_de_cada_os_de_demonstracao(ambiente):
 
 def test_reiniciar_a_aplicacao_nao_duplica_os_dados(ambiente):
     with TestClient(app) as cliente:
-        antes = len(_ler(cliente, "/ordens-servico")), len(_ler(cliente, "/clientes"))
+        antes = _ler(cliente, "/ordens-servico")["total"], len(_ler(cliente, "/clientes"))
     with TestClient(app) as cliente:
-        depois = len(_ler(cliente, "/ordens-servico")), len(_ler(cliente, "/clientes"))
+        depois = _ler(cliente, "/ordens-servico")["total"], len(_ler(cliente, "/clientes"))
 
     assert depois == antes

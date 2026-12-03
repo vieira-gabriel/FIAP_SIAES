@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, exists, select
+from sqlalchemy import ColumnElement, Select, case, exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -16,6 +16,7 @@ from domain.repositories.ordem_servico_repository import OrdemServicoRepository
 from domain.value_objects.filtro_ordens_servico import FiltroOrdensServico
 from domain.value_objects.numero_os import NumeroOS
 from domain.value_objects.orcamento import Orcamento
+from domain.value_objects.prioridade_status_os import STATUS_ENCERRADOS, PrioridadeStatusOS
 from domain.value_objects.valor import Valor
 from infrastructure.database.ordem_servico_model import (
     HistoricoStatusOSModel,
@@ -62,13 +63,27 @@ class PostgresOrdemServicoRepository(OrdemServicoRepository):
         modelo = await self._sessao.scalar(consulta)
         return _para_entidade(modelo) if modelo else None
 
-    async def listar(self, filtro: FiltroOrdensServico) -> list[OrdemServico]:
+    async def listar(
+        self, filtro: FiltroOrdensServico, limit: int = 50, offset: int = 0
+    ) -> tuple[list[OrdemServico], int]:
+        condicoes = _condicoes(filtro)
+        total = (
+            await self._sessao.scalar(select(func.count(OrdemServicoModel.id)).where(*condicoes))
+            or 0
+        )
+        prioridade = case(
+            PrioridadeStatusOS.PESOS,
+            value=OrdemServicoModel.status,
+            else_=len(PrioridadeStatusOS.ORDEM),
+        )
         consulta = (
             _consulta()
-            .where(*_condicoes(filtro))
-            .order_by(OrdemServicoModel.data_abertura.desc(), OrdemServicoModel.id)
+            .where(*condicoes)
+            .order_by(prioridade, OrdemServicoModel.data_abertura.asc(), OrdemServicoModel.id.asc())
+            .limit(limit)
+            .offset(offset)
         )
-        return [_para_entidade(modelo) for modelo in await self._sessao.scalars(consulta)]
+        return [_para_entidade(modelo) for modelo in await self._sessao.scalars(consulta)], total
 
     async def listar_finalizadas(
         self, finalizadas_de: datetime | None, finalizadas_ate: datetime | None
@@ -133,6 +148,8 @@ def _condicoes(filtro: FiltroOrdensServico) -> list[ColumnElement[bool]]:
     condicoes: list[ColumnElement[bool]] = []
     if filtro.status is not None:
         condicoes.append(OrdemServicoModel.status == filtro.status)
+    elif not filtro.incluir_encerradas:
+        condicoes.append(OrdemServicoModel.status.not_in(STATUS_ENCERRADOS))
     if filtro.mecanico_id is not None:
         condicoes.append(OrdemServicoModel.mecanico_id == filtro.mecanico_id)
     if filtro.cliente_id is not None:

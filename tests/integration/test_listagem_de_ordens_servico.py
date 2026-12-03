@@ -92,11 +92,15 @@ async def _listar(cliente_http, atendente, **filtros):
     return await cliente_http.get("/ordens-servico", params=filtros, headers=_cabecalho(atendente))
 
 
-async def test_lista_as_os_das_mais_recentes_para_as_mais_antigas(cliente_http, atendente, cenario):
+async def test_lista_as_os_por_prioridade_de_status(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente)
 
     assert resposta.status_code == 200
-    assert [os["numero"] for os in resposta.json()] == [
+    corpo = resposta.json()
+    assert corpo["total"] == 2
+    assert corpo["limit"] == 50
+    assert corpo["offset"] == 0
+    assert [os["numero"] for os in corpo["itens"]] == [
         cenario["em_diagnostico"]["numero"],
         cenario["recebida"]["numero"],
     ]
@@ -104,7 +108,7 @@ async def test_lista_as_os_das_mais_recentes_para_as_mais_antigas(cliente_http, 
 
 async def test_resumo_traz_cliente_placa_mecanico_e_orcamento(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente)
-    em_diagnostico, _ = resposta.json()
+    em_diagnostico, _ = resposta.json()["itens"]
 
     assert em_diagnostico == {
         "id": cenario["em_diagnostico"]["id"],
@@ -121,32 +125,33 @@ async def test_resumo_traz_cliente_placa_mecanico_e_orcamento(cliente_http, aten
 async def test_filtra_por_status(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, status="RECEBIDA")
 
-    assert [os["id"] for os in resposta.json()] == [cenario["recebida"]["id"]]
+    assert [os["id"] for os in resposta.json()["itens"]] == [cenario["recebida"]["id"]]
 
 
 async def test_filtra_por_mecanico(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, mecanico_id=str(cenario["mecanico"].id))
 
-    assert [os["id"] for os in resposta.json()] == [cenario["em_diagnostico"]["id"]]
+    assert [os["id"] for os in resposta.json()["itens"]] == [cenario["em_diagnostico"]["id"]]
 
 
 async def test_filtra_pelo_documento_do_cliente(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, documento=CPF_MARIA)
 
-    assert [os["id"] for os in resposta.json()] == [cenario["recebida"]["id"]]
+    assert [os["id"] for os in resposta.json()["itens"]] == [cenario["recebida"]["id"]]
 
 
 async def test_documento_sem_cadastro_devolve_lista_vazia(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, documento=CPF_SEM_CADASTRO)
 
     assert resposta.status_code == 200
-    assert resposta.json() == []
+    assert resposta.json()["itens"] == []
+    assert resposta.json()["total"] == 0
 
 
 async def test_filtra_pela_placa_em_qualquer_formato(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, placa="def-2g34")
 
-    assert [os["id"] for os in resposta.json()] == [cenario["em_diagnostico"]["id"]]
+    assert [os["id"] for os in resposta.json()["itens"]] == [cenario["em_diagnostico"]["id"]]
 
 
 async def test_filtra_pelo_periodo_de_abertura(cliente_http, atendente, cenario):
@@ -162,8 +167,8 @@ async def test_filtra_pelo_periodo_de_abertura(cliente_http, atendente, cenario)
         cliente_http, atendente, abertura_ate=(agora - timedelta(days=1)).isoformat()
     )
 
-    assert len(dentro.json()) == 2
-    assert antes.json() == []
+    assert len(dentro.json()["itens"]) == 2
+    assert antes.json()["itens"] == []
 
 
 async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
@@ -177,7 +182,7 @@ async def test_a_placa_de_veiculo_excluido_continua_listando_as_os_dele(
     resposta = await _listar(cliente_http, atendente, placa="DEF2G34")
 
     assert excluido.status_code == 204
-    assert [os["id"] for os in resposta.json()] == [jose["id"]]
+    assert [os["id"] for os in resposta.json()["itens"]] == [jose["id"]]
 
 
 async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
@@ -190,13 +195,13 @@ async def test_placa_reaproveitada_lista_as_os_do_veiculo_antigo_e_do_novo(
 
     resposta = await _listar(cliente_http, atendente, placa="DEF2G34")
 
-    assert {os["id"] for os in resposta.json()} == {jose["id"], nova["id"]}
+    assert {os["id"] for os in resposta.json()["itens"]} == {jose["id"], nova["id"]}
 
 
 async def test_combina_os_filtros(cliente_http, atendente, cenario):
     resposta = await _listar(cliente_http, atendente, documento=CPF_JOSE, status="RECEBIDA")
 
-    assert resposta.json() == []
+    assert resposta.json()["itens"] == []
 
 
 async def test_periodo_sem_fuso_horario_responde_400(cliente_http, atendente, cenario):
@@ -228,4 +233,92 @@ async def test_todos_os_perfis_consultam_a_listagem(cliente_http, conexao, cenar
     resposta = await cliente_http.get("/ordens-servico", headers=_cabecalho(usuario))
 
     assert resposta.status_code == 200
-    assert len(resposta.json()) == 2
+    assert len(resposta.json()["itens"]) == 2
+
+
+async def test_ordena_todos_os_9_status_exclui_encerradas_e_pagina(
+    cliente_http, atendente, conexao
+):
+    cabecalho = _cabecalho(atendente)
+    base = await _abrir(cliente_http, cabecalho, CPF_MARIA, "ABC1D23", "Maria")
+    cliente_id = base["cliente_id"]
+    veiculo_id = base["veiculo_id"]
+    atendente_id = str(atendente.id)
+
+    agora = datetime.now(UTC)
+    statuses = [
+        "RECEBIDA",
+        "EM_DIAGNOSTICO",
+        "AGUARDANDO_APROVACAO",
+        "AGUARDANDO_PECA",
+        "AGUARDANDO_EXECUCAO",
+        "EM_EXECUCAO",
+        "FINALIZADA",
+        "ENTREGUE",
+        "CANCELADA",
+    ]
+    # Atualiza a OS base para RECEBIDA mais nova para testar desempate por data_abertura asc
+    await conexao.execute(
+        text("UPDATE ordens_servico SET data_abertura = :dt WHERE id = :id"),
+        {"dt": agora + timedelta(minutes=5), "id": base["id"]},
+    )
+    ids_por_status = {"RECEBIDA_MAIS_NOVA": base["id"]}
+    for indice, status_val in enumerate(statuses):
+        os_id = str(uuid4())
+        ids_por_status[status_val] = os_id
+        await conexao.execute(
+            text(
+                "INSERT INTO ordens_servico "
+                "(id, numero, cliente_id, veiculo_id, atendente_id, status, data_abertura) "
+                "VALUES (:id, :numero, :cliente_id, :veiculo_id, :atendente_id, :status, :dt)"
+            ),
+            {
+                "id": os_id,
+                "numero": f"529-{indice:08X}",
+                "cliente_id": cliente_id,
+                "veiculo_id": veiculo_id,
+                "atendente_id": atendente_id,
+                "status": status_val,
+                "dt": agora - timedelta(minutes=indice),
+            },
+        )
+
+    resposta = await _listar(cliente_http, atendente)
+    assert resposta.status_code == 200
+    corpo = resposta.json()
+    assert corpo["total"] == 7
+    assert [item["status"] for item in corpo["itens"]] == [
+        "EM_EXECUCAO",
+        "AGUARDANDO_EXECUCAO",
+        "AGUARDANDO_PECA",
+        "AGUARDANDO_APROVACAO",
+        "EM_DIAGNOSTICO",
+        "RECEBIDA",
+        "RECEBIDA",
+    ]
+    assert corpo["itens"][-2]["id"] == ids_por_status["RECEBIDA"]
+    assert corpo["itens"][-1]["id"] == ids_por_status["RECEBIDA_MAIS_NOVA"]
+
+    pagina = await _listar(cliente_http, atendente, limit=2, offset=2)
+    assert pagina.status_code == 200
+    assert pagina.json()["total"] == 7
+    assert [item["status"] for item in pagina.json()["itens"]] == [
+        "AGUARDANDO_PECA",
+        "AGUARDANDO_APROVACAO",
+    ]
+
+    for encerrado in ("FINALIZADA", "ENTREGUE", "CANCELADA"):
+        resp = await _listar(cliente_http, atendente, status=encerrado)
+        assert resp.status_code == 200
+        assert [item["id"] for item in resp.json()["itens"]] == [ids_por_status[encerrado]]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"limit": 0}, {"limit": 201}, {"offset": -1}],
+)
+async def test_paginacao_fora_da_faixa_responde_422(cliente_http, atendente, params):
+    resposta = await _listar(cliente_http, atendente, **params)
+
+    assert resposta.status_code == 422
+    assert resposta.json()["codigo"] == "ENTRADA_INVALIDA"

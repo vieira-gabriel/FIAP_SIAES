@@ -54,8 +54,8 @@ from presentation.schemas.ordem_servico import (
     IncluirServicoRequest,
     OSDetalheResponse,
     OSItensResponse,
+    OSListaResponse,
     OSResponse,
-    OSResumoResponse,
 )
 
 router = APIRouter(
@@ -194,11 +194,27 @@ async def listar_os(
             examples=["2026-10-31T23:59:59-03:00"],
         ),
     ] = None,
-) -> list[OSResumoResponse]:
-    """As OS que atendem a todos os filtros informados, das mais recentes às mais antigas
-    (RF-14). Sem filtros, lista todas."""
+    limit: Annotated[
+        int,
+        Query(
+            ge=1,
+            le=200,
+            description="Quantidade máxima de OS retornadas por página (1 a 200).",
+        ),
+    ] = 50,
+    offset: Annotated[
+        int,
+        Query(
+            ge=0,
+            description="Deslocamento inicial da paginação (a partir de 0).",
+        ),
+    ] = 0,
+) -> OSListaResponse:
+    """As OS que atendem aos filtros informados, ordenadas por prioridade do status, abertura
+    mais antiga e identificador, com paginação (RF-14, ADR 0005). Sem o filtro `status`,
+    exclui as encerradas (`FINALIZADA`, `ENTREGUE` e `CANCELADA`)."""
     return await listar_os_controller(
-        listar, documento, placa, status, mecanico_id, abertura_de, abertura_ate
+        listar, documento, placa, status, mecanico_id, abertura_de, abertura_ate, limit, offset
     )
 
 

@@ -79,6 +79,13 @@ class OSResumoResponse(BaseModel):
     valor_total: Decimal | None
 
 
+class OSListaResponse(BaseModel):
+    itens: list[OSResumoResponse]
+    total: int
+    limit: int
+    offset: int
+
+
 class ClienteResumo(BaseModel):
     id: UUID
     nome: str

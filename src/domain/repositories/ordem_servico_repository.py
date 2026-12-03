@@ -19,9 +19,11 @@ class OrdemServicoRepository(ABC):
     async def buscar_por_numero(self, numero: NumeroOS) -> OrdemServico | None: ...
 
     @abstractmethod
-    async def listar(self, filtro: FiltroOrdensServico) -> list[OrdemServico]:
-        """As OS que atendem a todos os critérios do filtro, das abertas mais recentemente às
-        mais antigas (RF-14)."""
+    async def listar(
+        self, filtro: FiltroOrdensServico, limit: int = 50, offset: int = 0
+    ) -> tuple[list[OrdemServico], int]:
+        """As OS que atendem aos critérios do filtro, ordenadas por prioridade do status,
+        abertura mais antiga e id, com paginação e total da consulta (RF-14, ADR 0005)."""
 
     @abstractmethod
     async def listar_finalizadas(

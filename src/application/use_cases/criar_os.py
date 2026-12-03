@@ -56,8 +56,8 @@ class CriarOS:
         clientes: ClienteRepository,
         veiculos: VeiculoRepository,
         ordens: OrdemServicoRepository,
-        servicos: ServicoRepository | None = None,
-        pecas: PecaRepository | None = None,
+        servicos: ServicoRepository,
+        pecas: PecaRepository,
     ):
         self._clientes = clientes
         self._veiculos = veiculos
@@ -91,9 +91,6 @@ class CriarOS:
         return OrdemServicoDTO.de_entidade(os)
 
     async def _incluir_servicos(self, os: OrdemServico, servicos_ids: Sequence[UUID]) -> None:
-        if not servicos_ids:
-            return
-        assert self._servicos is not None, "ServicoRepository é obrigatório para incluir serviços"
         for servico_id in servicos_ids:
             servico = await self._servicos.buscar_por_id(servico_id)
             if servico is None:
@@ -103,9 +100,6 @@ class CriarOS:
     async def _incluir_pecas(
         self, os: OrdemServico, pecas_solicitadas: Sequence[ItemPecaNaAbertura]
     ) -> None:
-        if not pecas_solicitadas:
-            return
-        assert self._pecas is not None, "PecaRepository é obrigatório para incluir peças"
         for item in pecas_solicitadas:
             peca = await self._pecas.buscar_por_id(item.peca_id)
             if peca is None:

@@ -2,6 +2,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from conftest import PecaRepositoryEmMemoria, ServicoRepositoryEmMemoria
 
 from application.dtos.ordem_servico import OrdemServicoDTO
 from application.use_cases import criar_os as modulo
@@ -41,7 +42,13 @@ NOVO_VEICULO = DadosDoNovoVeiculo(marca="Fiat", modelo="Uno", ano=2015)
 
 
 def _caso(clientes, veiculos, ordens, servicos=None, pecas=None):
-    return CriarOS(clientes, veiculos, ordens, servicos=servicos, pecas=pecas)
+    return CriarOS(
+        clientes,
+        veiculos,
+        ordens,
+        servicos or ServicoRepositoryEmMemoria(),
+        pecas or PecaRepositoryEmMemoria(),
+    )
 
 
 async def _cliente_existente(clientes, documento=CPF_MARIA) -> Cliente:

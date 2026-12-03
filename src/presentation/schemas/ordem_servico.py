@@ -57,8 +57,8 @@ class OSResponse(BaseModel):
     atendente_id: UUID
     mecanico_id: UUID | None
     data_abertura: datetime
-    servicos: list[ItemServicoResponse] = Field(default_factory=list)
-    pecas: list[ItemPecaResponse] = Field(default_factory=list)
+    servicos: list[ItemServicoResponse]
+    pecas: list[ItemPecaResponse]
 
     @classmethod
     def de_entidade(cls, os: OrdemServico) -> OSResponse:
@@ -71,6 +71,8 @@ class OSResponse(BaseModel):
             atendente_id=os.atendente_id,
             mecanico_id=os.mecanico_id,
             data_abertura=os.data_abertura,
+            servicos=_servicos_da_os(os),
+            pecas=_pecas_da_os(os),
         )
 
 

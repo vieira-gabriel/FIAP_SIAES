@@ -3,9 +3,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from domain.entities.estoque_peca import EstoquePeca
-from domain.entities.peca import Peca
-
 # Limites das colunas INTEGER e NUMERIC(12, 2): acima deles o banco recusaria a gravação com
 # erro 500, e assim a entrada é recusada com 422 antes de chegar ao caso de uso.
 _MAIOR_INTEIRO = 2_147_483_647
@@ -40,16 +37,3 @@ class PecaResponse(BaseModel):
     quantidade_fisica: int
     quantidade_reservada: int
     saldo_disponivel: int
-
-    @classmethod
-    def de_entidades(cls, peca: Peca, estoque: EstoquePeca) -> "PecaResponse":
-        return cls(
-            id=peca.id,
-            codigo_referencia=peca.codigo_referencia,
-            nome=peca.nome,
-            preco_unitario=peca.preco_unitario.valor,
-            prazo_reposicao_dias=peca.prazo_reposicao_dias,
-            quantidade_fisica=estoque.quantidade_fisica,
-            quantidade_reservada=estoque.quantidade_reservada,
-            saldo_disponivel=estoque.saldo_disponivel(),
-        )

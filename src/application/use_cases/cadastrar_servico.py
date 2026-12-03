@@ -1,3 +1,4 @@
+from application.dtos.servico import ServicoDTO
 from domain.entities.servico import Servico
 from domain.repositories.servico_repository import ServicoRepository
 from domain.value_objects.valor import Valor
@@ -16,7 +17,7 @@ class CadastrarServico:
         descricao: str,
         valor_base: Valor,
         tempo_estimado_minutos: int,
-    ) -> Servico:
+    ) -> ServicoDTO:
         servico = Servico(
             codigo=codigo,
             nome=nome,
@@ -26,4 +27,4 @@ class CadastrarServico:
         )
         await self._servicos.garantir_codigo_livre(servico)
         await self._servicos.salvar(servico)
-        return servico
+        return ServicoDTO.de_entidade(servico)

@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.usuario import UsuarioDTO
 from application.use_cases.detalhar_usuario import DetalharUsuario
 from domain.entities.usuario import Usuario
 from domain.exceptions import EntidadeNaoEncontrada
@@ -15,7 +16,7 @@ async def test_detalha_inclusive_usuario_desativado(usuarios):
     ana.desativar()
     await usuarios.salvar(ana)
 
-    assert await DetalharUsuario(usuarios).executar(ana.id) == ana
+    assert await DetalharUsuario(usuarios).executar(ana.id) == UsuarioDTO.de_entidade(ana)
 
 
 async def test_usuario_inexistente(usuarios):

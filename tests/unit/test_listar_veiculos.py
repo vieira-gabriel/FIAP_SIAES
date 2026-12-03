@@ -18,7 +18,7 @@ async def test_lista_so_os_ativos_em_ordem_de_placa(veiculos):
 
     listados = await ListarVeiculos(veiculos).executar()
 
-    assert [v.placa.valor for v in listados] == ["ABC1D23", "XYZ9876"]
+    assert [v.placa for v in listados] == ["ABC1D23", "XYZ9876"]
 
 
 async def test_filtra_pelo_cliente(veiculos):

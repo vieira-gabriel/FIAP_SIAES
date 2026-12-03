@@ -1,3 +1,4 @@
+from application.dtos.cliente import ClienteDTO
 from application.use_cases.listar_clientes import ListarClientes
 from domain.entities.cliente import Cliente
 from domain.value_objects.cpf import CPF
@@ -15,7 +16,10 @@ async def test_lista_so_os_clientes_ativos_em_ordem_de_nome(clientes):
     for cliente in (zeca, ana, excluido):
         await clientes.salvar(cliente)
 
-    assert await ListarClientes(clientes).executar() == [ana, zeca]
+    assert await ListarClientes(clientes).executar() == [
+        ClienteDTO.de_entidade(ana),
+        ClienteDTO.de_entidade(zeca),
+    ]
 
 
 async def test_lista_vazia(clientes):

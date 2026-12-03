@@ -3,7 +3,6 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, Field
 
-from domain.entities.usuario import Usuario
 from domain.value_objects.perfil_usuario import PerfilUsuario
 
 # O bcrypt considera no máximo 72 bytes; acentos ocupam mais de um byte em UTF-8.
@@ -50,13 +49,3 @@ class UsuarioResponse(BaseModel):
     email: str
     perfil: PerfilUsuario
     ativo: bool
-
-    @classmethod
-    def de_entidade(cls, usuario: Usuario) -> "UsuarioResponse":
-        return cls(
-            id=usuario.id,
-            nome=usuario.nome,
-            email=usuario.email,
-            perfil=usuario.perfil,
-            ativo=usuario.ativo,
-        )

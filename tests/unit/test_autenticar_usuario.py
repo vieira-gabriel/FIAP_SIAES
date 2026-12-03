@@ -1,5 +1,6 @@
 import pytest
 
+from application.dtos.autenticacao import TokenDTO
 from application.ports.token_service import TokenService, UsuarioAutenticado
 from application.use_cases.autenticar_usuario import AutenticarUsuario
 from domain.entities.usuario import Usuario
@@ -39,11 +40,12 @@ async def test_login_valido_devolve_token_com_perfil(autenticar, usuarios):
 
     token = await autenticar.executar("admin@oficina.com", "senha-correta")
 
-    assert token == f"token:{gerente.id}:GERENTE"
+    assert token == TokenDTO(access_token=f"token:{gerente.id}:GERENTE")
 
 
 async def test_email_e_comparado_sem_diferenciar_maiusculas_e_espacos(autenticar):
-    assert await autenticar.executar("  Admin@Oficina.com ", "senha-correta")
+    token = await autenticar.executar("  Admin@Oficina.com ", "senha-correta")
+    assert token.access_token
 
 
 async def test_senha_incorreta(autenticar):

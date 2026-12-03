@@ -22,7 +22,7 @@ async def test_atualiza_os_dados_e_mantem_o_proprietario(veiculos):
     )
 
     assert (atualizado.placa, atualizado.marca, atualizado.modelo, atualizado.ano) == (
-        Placa("XYZ9876"),
+        "XYZ9876",
         "VW",
         "Gol",
         2018,

@@ -1,5 +1,6 @@
 import pytest
 
+from application.dtos.peca import PecaDTO
 from application.use_cases.cadastrar_peca import CadastrarPeca
 from domain.exceptions import CodigoDePecaJaCadastrado, PecaInvalida, QuantidadeInvalida
 from domain.value_objects.valor import Valor
@@ -12,17 +13,19 @@ def _cadastrar(pecas, estoques, codigo="FLT-001", **extras):
 
 
 async def test_cadastra_a_peca_com_estoque_zerado(pecas, estoques):
-    peca, estoque = await _cadastrar(pecas, estoques)
+    dto = await _cadastrar(pecas, estoques)
 
-    assert await pecas.buscar_por_id(peca.id) == peca
-    assert await estoques.buscar_por_peca(peca.id) == estoque
-    assert (estoque.quantidade_fisica, estoque.quantidade_reservada) == (0, 0)
+    salva = await pecas.buscar_por_id(dto.id)
+    estoque = await estoques.buscar_por_peca(dto.id)
+    assert PecaDTO.de_entidades(salva, estoque) == dto
+    assert (dto.quantidade_fisica, dto.quantidade_reservada) == (0, 0)
 
 
 async def test_cadastra_com_quantidade_inicial_sem_emitir_evento(pecas, estoques):
-    _, estoque = await _cadastrar(pecas, estoques, quantidade_fisica_inicial=12)
+    dto = await _cadastrar(pecas, estoques, quantidade_fisica_inicial=12)
 
-    assert estoque.saldo_disponivel() == 12
+    estoque = await estoques.buscar_por_peca(dto.id)
+    assert dto.saldo_disponivel == 12
     assert estoque.collect_domain_events() == []
 
 

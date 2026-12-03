@@ -9,13 +9,19 @@ from application.use_cases.detalhar_servico import DetalharServico
 from application.use_cases.excluir_servico import ExcluirServico
 from application.use_cases.listar_servicos import ListarServicos
 from domain.value_objects.perfil_usuario import PerfilUsuario
-from domain.value_objects.valor import Valor
 from presentation.container import (
     obter_atualizar_servico,
     obter_cadastrar_servico,
     obter_detalhar_servico,
     obter_excluir_servico,
     obter_listar_servicos,
+)
+from presentation.controllers.servico import (
+    atualizar_servico_controller,
+    cadastrar_servico_controller,
+    detalhar_servico_controller,
+    excluir_servico_controller,
+    listar_servicos_controller,
 )
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
@@ -69,14 +75,7 @@ async def cadastrar_servico(
     ],
 ) -> ServicoResponse:
     """Inclui um serviço no catálogo, com o tempo estimado em minutos (RF-11)."""
-    servico = await cadastrar.executar(
-        dados.codigo,
-        dados.nome,
-        dados.descricao,
-        Valor(dados.valor_base),
-        dados.tempo_estimado_minutos,
-    )
-    return ServicoResponse.de_entidade(servico)
+    return await cadastrar_servico_controller(dados, cadastrar)
 
 
 @router.get("", dependencies=_CONSULTA)
@@ -84,7 +83,7 @@ async def listar_servicos(
     listar: Annotated[ListarServicos, Depends(obter_listar_servicos)],
 ) -> list[ServicoResponse]:
     """Serviços ativos do catálogo, em ordem de nome (RF-10)."""
-    return [ServicoResponse.de_entidade(servico) for servico in await listar.executar()]
+    return await listar_servicos_controller(listar)
 
 
 @router.get("/{id}", dependencies=_CONSULTA, responses=_NAO_ENCONTRADO)
@@ -93,7 +92,7 @@ async def detalhar_servico(
     detalhar: Annotated[DetalharServico, Depends(obter_detalhar_servico)],
 ) -> ServicoResponse:
     """Dados do serviço ativo do catálogo (RF-10)."""
-    return ServicoResponse.de_entidade(await detalhar.executar(id))
+    return await detalhar_servico_controller(id, detalhar)
 
 
 @router.put(
@@ -109,15 +108,7 @@ async def atualizar_servico(
     ],
 ) -> ServicoResponse:
     """Altera os dados, o valor base e o tempo estimado; as OS já orçadas não mudam (RF-11)."""
-    servico = await atualizar.executar(
-        id,
-        dados.codigo,
-        dados.nome,
-        dados.descricao,
-        Valor(dados.valor_base),
-        dados.tempo_estimado_minutos,
-    )
-    return ServicoResponse.de_entidade(servico)
+    return await atualizar_servico_controller(id, dados, atualizar)
 
 
 @router.delete(
@@ -131,4 +122,4 @@ async def excluir_servico(
     excluir: Annotated[ExcluirServico, Depends(obter_excluir_servico, scope=_ANTES_DA_RESPOSTA)],
 ) -> None:
     """Exclusão lógica: o serviço sai do catálogo e não entra em novas OS (RF-11)."""
-    await excluir.executar(id)
+    await excluir_servico_controller(id, excluir)

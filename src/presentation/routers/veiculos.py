@@ -9,13 +9,19 @@ from application.use_cases.detalhar_veiculo import DetalharVeiculo
 from application.use_cases.excluir_veiculo import ExcluirVeiculo
 from application.use_cases.listar_veiculos import ListarVeiculos
 from domain.value_objects.perfil_usuario import PerfilUsuario
-from domain.value_objects.placa import Placa
 from presentation.container import (
     obter_atualizar_veiculo,
     obter_cadastrar_veiculo,
     obter_detalhar_veiculo,
     obter_excluir_veiculo,
     obter_listar_veiculos,
+)
+from presentation.controllers.veiculo import (
+    atualizar_veiculo_controller,
+    cadastrar_veiculo_controller,
+    detalhar_veiculo_controller,
+    excluir_veiculo_controller,
+    listar_veiculos_controller,
 )
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
@@ -81,10 +87,7 @@ async def cadastrar_veiculo(
     ],
 ) -> VeiculoResponse:
     """Cadastro de veículo vinculado a um cliente ativo (RF-07, RF-08)."""
-    veiculo = await cadastrar.executar(
-        dados.cliente_id, Placa(dados.placa), dados.marca, dados.modelo, dados.ano
-    )
-    return VeiculoResponse.de_entidade(veiculo)
+    return await cadastrar_veiculo_controller(dados, cadastrar)
 
 
 @router.get("", dependencies=_CONSULTA)
@@ -99,7 +102,7 @@ async def listar_veiculos(
     ] = None,
 ) -> list[VeiculoResponse]:
     """Veículos ativos, em ordem de placa; com `cliente_id`, só os desse cliente (RF-07, RF-09)."""
-    return [VeiculoResponse.de_entidade(veiculo) for veiculo in await listar.executar(cliente_id)]
+    return await listar_veiculos_controller(cliente_id, listar)
 
 
 @router.get("/{id}", dependencies=_CONSULTA, responses=_NAO_ENCONTRADO)
@@ -108,7 +111,7 @@ async def detalhar_veiculo(
     detalhar: Annotated[DetalharVeiculo, Depends(obter_detalhar_veiculo)],
 ) -> VeiculoResponse:
     """Dados do veículo ativo (RF-07, RF-08)."""
-    return VeiculoResponse.de_entidade(await detalhar.executar(id))
+    return await detalhar_veiculo_controller(id, detalhar)
 
 
 @router.put(
@@ -124,8 +127,7 @@ async def atualizar_veiculo(
     ],
 ) -> VeiculoResponse:
     """Atualização dos dados de um veículo ativo; o proprietário não muda (RF-07, RF-08)."""
-    veiculo = await atualizar.executar(id, Placa(dados.placa), dados.marca, dados.modelo, dados.ano)
-    return VeiculoResponse.de_entidade(veiculo)
+    return await atualizar_veiculo_controller(id, dados, atualizar)
 
 
 @router.delete(
@@ -139,4 +141,4 @@ async def excluir_veiculo(
     excluir: Annotated[ExcluirVeiculo, Depends(obter_excluir_veiculo, scope=_ANTES_DA_RESPOSTA)],
 ) -> None:
     """Exclusão lógica: o veículo sai da listagem e as OS dele são preservadas (RF-09)."""
-    await excluir.executar(id)
+    await excluir_veiculo_controller(id, excluir)

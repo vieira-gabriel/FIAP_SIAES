@@ -3,8 +3,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from domain.entities.cliente import Cliente
-
 
 class ClienteRequest(BaseModel):
     """O documento pode vir com ou sem pontuação: 11 dígitos são CPF e 14 são CNPJ (RF-04)."""
@@ -22,14 +20,3 @@ class ClienteResponse(BaseModel):
     tipo_documento: Literal["CPF", "CNPJ"]
     email: str
     telefone: str
-
-    @classmethod
-    def de_entidade(cls, cliente: Cliente) -> "ClienteResponse":
-        return cls(
-            id=cliente.id,
-            nome=cliente.nome,
-            documento=cliente.documento.valor,
-            tipo_documento=type(cliente.documento).__name__,
-            email=cliente.email,
-            telefone=cliente.telefone,
-        )

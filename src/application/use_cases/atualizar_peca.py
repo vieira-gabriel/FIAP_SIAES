@@ -1,7 +1,6 @@
 from uuid import UUID
 
-from domain.entities.estoque_peca import EstoquePeca
-from domain.entities.peca import Peca
+from application.dtos.peca import PecaDTO
 from domain.repositories.estoque_repository import EstoqueRepository
 from domain.repositories.peca_repository import PecaRepository
 from domain.value_objects.valor import Valor
@@ -22,10 +21,10 @@ class AtualizarPeca:
         nome: str,
         preco_unitario: Valor,
         prazo_reposicao_dias: int,
-    ) -> tuple[Peca, EstoquePeca]:
+    ) -> PecaDTO:
         peca = await self._pecas.buscar_ativa_por_id(id)
         peca.atualizar_dados(codigo_referencia, nome, preco_unitario, prazo_reposicao_dias)
         await self._pecas.garantir_codigo_livre(peca)
         await self._pecas.salvar(peca)
         estoques = await self._estoques.buscar_por_pecas([peca.id])
-        return peca, estoques[peca.id]
+        return PecaDTO.de_entidades(peca, estoques[peca.id])

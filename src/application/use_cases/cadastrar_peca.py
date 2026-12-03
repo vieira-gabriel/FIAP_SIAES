@@ -1,3 +1,4 @@
+from application.dtos.peca import PecaDTO
 from domain.entities.estoque_peca import EstoquePeca
 from domain.entities.peca import Peca
 from domain.repositories.estoque_repository import EstoqueRepository
@@ -23,7 +24,7 @@ class CadastrarPeca:
         preco_unitario: Valor,
         prazo_reposicao_dias: int,
         quantidade_fisica_inicial: int = 0,
-    ) -> tuple[Peca, EstoquePeca]:
+    ) -> PecaDTO:
         peca = Peca(
             codigo_referencia=codigo_referencia,
             nome=nome,
@@ -34,4 +35,4 @@ class CadastrarPeca:
         await self._pecas.garantir_codigo_livre(peca)
         await self._pecas.salvar(peca)
         await self._estoques.salvar(estoque)
-        return peca, estoque
+        return PecaDTO.de_entidades(peca, estoque)

@@ -8,7 +8,6 @@ from application.use_cases.cadastrar_cliente import CadastrarCliente
 from application.use_cases.detalhar_cliente import DetalharCliente
 from application.use_cases.excluir_cliente import ExcluirCliente
 from application.use_cases.listar_clientes import ListarClientes
-from domain.value_objects.documento import Documento
 from domain.value_objects.perfil_usuario import PerfilUsuario
 from presentation.container import (
     obter_atualizar_cliente,
@@ -16,6 +15,13 @@ from presentation.container import (
     obter_detalhar_cliente,
     obter_excluir_cliente,
     obter_listar_clientes,
+)
+from presentation.controllers.cliente import (
+    atualizar_cliente_controller,
+    cadastrar_cliente_controller,
+    detalhar_cliente_controller,
+    excluir_cliente_controller,
+    listar_clientes_controller,
 )
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.cliente import ClienteRequest, ClienteResponse
@@ -69,10 +75,7 @@ async def cadastrar_cliente(
     ],
 ) -> ClienteResponse:
     """Cadastro de cliente pessoa física ou jurídica (RF-04, RF-05)."""
-    cliente = await cadastrar.executar(
-        dados.nome, Documento.de_texto(dados.documento), dados.email, dados.telefone
-    )
-    return ClienteResponse.de_entidade(cliente)
+    return await cadastrar_cliente_controller(dados, cadastrar)
 
 
 @router.get("", dependencies=_CONSULTA)
@@ -80,7 +83,7 @@ async def listar_clientes(
     listar: Annotated[ListarClientes, Depends(obter_listar_clientes)],
 ) -> list[ClienteResponse]:
     """Clientes ativos, em ordem de nome (RF-04, RF-06)."""
-    return [ClienteResponse.de_entidade(cliente) for cliente in await listar.executar()]
+    return await listar_clientes_controller(listar)
 
 
 @router.get("/{id}", dependencies=_CONSULTA, responses=_NAO_ENCONTRADO)
@@ -89,7 +92,7 @@ async def detalhar_cliente(
     detalhar: Annotated[DetalharCliente, Depends(obter_detalhar_cliente)],
 ) -> ClienteResponse:
     """Dados do cliente ativo (RF-04, RF-05)."""
-    return ClienteResponse.de_entidade(await detalhar.executar(id))
+    return await detalhar_cliente_controller(id, detalhar)
 
 
 @router.put(
@@ -105,10 +108,7 @@ async def atualizar_cliente(
     ],
 ) -> ClienteResponse:
     """Atualização dos dados de um cliente ativo (RF-04, RF-05)."""
-    cliente = await atualizar.executar(
-        id, dados.nome, Documento.de_texto(dados.documento), dados.email, dados.telefone
-    )
-    return ClienteResponse.de_entidade(cliente)
+    return await atualizar_cliente_controller(id, dados, atualizar)
 
 
 @router.delete(
@@ -122,4 +122,4 @@ async def excluir_cliente(
     excluir: Annotated[ExcluirCliente, Depends(obter_excluir_cliente, scope=_ANTES_DA_RESPOSTA)],
 ) -> None:
     """Exclusão lógica: o cliente sai da listagem e as OS dele são preservadas (RF-06)."""
-    await excluir.executar(id)
+    await excluir_cliente_controller(id, excluir)

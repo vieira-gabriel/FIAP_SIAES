@@ -1,7 +1,6 @@
 from uuid import UUID
 
-from domain.entities.estoque_peca import EstoquePeca
-from domain.entities.peca import Peca
+from application.dtos.peca import PecaDTO
 from domain.repositories.estoque_repository import EstoqueRepository
 from domain.repositories.peca_repository import PecaRepository
 
@@ -13,7 +12,7 @@ class DetalharPeca:
         self._pecas = pecas
         self._estoques = estoques
 
-    async def executar(self, id: UUID) -> tuple[Peca, EstoquePeca]:
+    async def executar(self, id: UUID) -> PecaDTO:
         peca = await self._pecas.buscar_ativa_por_id(id)
         estoques = await self._estoques.buscar_por_pecas([peca.id])
-        return peca, estoques[peca.id]
+        return PecaDTO.de_entidades(peca, estoques[peca.id])

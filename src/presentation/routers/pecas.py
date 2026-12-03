@@ -11,7 +11,6 @@ from application.use_cases.excluir_peca import ExcluirPeca
 from application.use_cases.listar_pecas import ListarPecas
 from application.use_cases.repor_peca import ReporPeca
 from domain.value_objects.perfil_usuario import PerfilUsuario
-from domain.value_objects.valor import Valor
 from presentation.container import (
     obter_ajustar_quantidade_fisica_da_peca,
     obter_atualizar_peca,
@@ -20,6 +19,15 @@ from presentation.container import (
     obter_excluir_peca,
     obter_listar_pecas,
     obter_repor_peca,
+)
+from presentation.controllers.peca import (
+    ajustar_quantidade_fisica_controller,
+    atualizar_peca_controller,
+    cadastrar_peca_controller,
+    detalhar_peca_controller,
+    excluir_peca_controller,
+    listar_pecas_controller,
+    repor_peca_controller,
 )
 from presentation.middlewares.dependencies import exigir_perfis
 from presentation.schemas.erro import ErroResponse
@@ -82,14 +90,7 @@ async def cadastrar_peca(
     cadastrar: Annotated[CadastrarPeca, Depends(obter_cadastrar_peca, scope=_ANTES_DA_RESPOSTA)],
 ) -> PecaResponse:
     """Inclui uma peça, com a quantidade física inicial opcional (RF-12)."""
-    peca, estoque = await cadastrar.executar(
-        dados.codigo_referencia,
-        dados.nome,
-        Valor(dados.preco_unitario),
-        dados.prazo_reposicao_dias,
-        dados.quantidade_fisica_inicial,
-    )
-    return PecaResponse.de_entidades(peca, estoque)
+    return await cadastrar_peca_controller(dados, cadastrar)
 
 
 @router.get("", dependencies=_CONSULTA)
@@ -97,7 +98,7 @@ async def listar_pecas(
     listar: Annotated[ListarPecas, Depends(obter_listar_pecas)],
 ) -> list[PecaResponse]:
     """Peças ativas, em ordem de nome, com o saldo disponível (RF-12)."""
-    return [PecaResponse.de_entidades(peca, estoque) for peca, estoque in await listar.executar()]
+    return await listar_pecas_controller(listar)
 
 
 @router.get("/{id}", dependencies=_CONSULTA, responses=_NAO_ENCONTRADA)
@@ -106,7 +107,7 @@ async def detalhar_peca(
     detalhar: Annotated[DetalharPeca, Depends(obter_detalhar_peca)],
 ) -> PecaResponse:
     """Dados da peça com as quantidades física e reservada e o saldo disponível (RF-12)."""
-    return PecaResponse.de_entidades(*await detalhar.executar(id))
+    return await detalhar_peca_controller(id, detalhar)
 
 
 @router.put(
@@ -120,14 +121,7 @@ async def atualizar_peca(
     atualizar: Annotated[AtualizarPeca, Depends(obter_atualizar_peca, scope=_ANTES_DA_RESPOSTA)],
 ) -> PecaResponse:
     """Altera os dados cadastrais; as OS já orçadas não mudam (RF-12, RF-17)."""
-    peca, estoque = await atualizar.executar(
-        id,
-        dados.codigo_referencia,
-        dados.nome,
-        Valor(dados.preco_unitario),
-        dados.prazo_reposicao_dias,
-    )
-    return PecaResponse.de_entidades(peca, estoque)
+    return await atualizar_peca_controller(id, dados, atualizar)
 
 
 @router.delete(
@@ -147,7 +141,7 @@ async def excluir_peca(
     excluir: Annotated[ExcluirPeca, Depends(obter_excluir_peca, scope=_ANTES_DA_RESPOSTA)],
 ) -> None:
     """Exclusão lógica: a peça sai da listagem e as reservas existentes continuam (RF-12)."""
-    await excluir.executar(id)
+    await excluir_peca_controller(id, excluir)
 
 
 @router.post(
@@ -161,7 +155,7 @@ async def repor_peca(
     repor: Annotated[ReporPeca, Depends(obter_repor_peca, scope=_ANTES_DA_RESPOSTA)],
 ) -> PecaResponse:
     """Soma a quantidade recebida à quantidade física (RF-12, RF-19)."""
-    return PecaResponse.de_entidades(*await repor.executar(id, dados.quantidade))
+    return await repor_peca_controller(id, dados, repor)
 
 
 @router.put(
@@ -185,4 +179,4 @@ async def ajustar_quantidade_fisica(
     ],
 ) -> PecaResponse:
     """Corrige a quantidade física por perda, quebra ou inventário (RF-12)."""
-    return PecaResponse.de_entidades(*await ajustar.executar(id, dados.quantidade_fisica))
+    return await ajustar_quantidade_fisica_controller(id, dados, ajustar)

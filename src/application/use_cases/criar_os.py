@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
+from application.dtos.ordem_servico import OrdemServicoDTO
 from domain.entities.cliente import Cliente
 from domain.entities.ordem_servico import OrdemServico
 from domain.entities.veiculo import Veiculo
@@ -58,7 +59,7 @@ class CriarOS:
         atendente_id: UUID,
         cliente_novo: DadosDoNovoCliente | None = None,
         veiculo_novo: DadosDoNovoVeiculo | None = None,
-    ) -> OrdemServico:
+    ) -> OrdemServicoDTO:
         cliente = await self._cliente_ou_novo(documento, cliente_novo)
         veiculo = await self._veiculo_ou_novo(cliente, placa, veiculo_novo)
         os_id, numero = await self._numero_livre(documento)
@@ -70,7 +71,7 @@ class CriarOS:
             id=os_id,
         )
         await self._ordens.salvar(os)
-        return os
+        return OrdemServicoDTO.de_entidade(os)
 
     async def _cliente_ou_novo(
         self, documento: Documento, dados: DadosDoNovoCliente | None

@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from application.dtos.ordem_servico import OrdemServicoDTO
 from application.use_cases import criar_os as modulo
 from application.use_cases.criar_os import CriarOS, DadosDoNovoCliente, DadosDoNovoVeiculo
 from domain.entities.cliente import Cliente
@@ -48,9 +49,9 @@ async def test_abre_os_com_cliente_e_veiculo_existentes(clientes, veiculos, orde
         CPF(CPF_MARIA), Placa("abc-1d23"), ATENDENTE.id
     )
 
-    assert os.status.value == "RECEBIDA"
+    assert os.status == "RECEBIDA"
     assert (os.cliente_id, os.veiculo_id, os.atendente_id) == (cliente.id, veiculo.id, ATENDENTE.id)
-    assert await ordens.buscar_por_id(os.id) == os
+    assert OrdemServicoDTO.de_entidade(await ordens.buscar_por_id(os.id)) == os
     assert len(clientes.dados) == 1 and len(veiculos.dados) == 1
 
 
@@ -143,7 +144,7 @@ async def test_colisao_de_numero_gera_novo_uuid(clientes, veiculos, ordens, monk
     )
 
     assert os.id == segundo
-    assert os.numero == NumeroOS.gerar(CPF(CPF_MARIA), segundo)
+    assert os.numero == NumeroOS.gerar(CPF(CPF_MARIA), segundo).valor
 
 
 async def test_sem_numero_livre_apos_as_tentativas_responde_erro(

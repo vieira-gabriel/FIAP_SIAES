@@ -31,7 +31,7 @@ class DetalharOrdemServico:
             raise EntidadeNaoEncontrada("Ordem de serviço", id)
         cliente = await self._clientes.buscar_por_id(os.cliente_id)
         veiculo = await self._veiculos.buscar_por_id(os.veiculo_id)
-        return DetalheDaOrdemServico(
+        return DetalheDaOrdemServico.de_entidades(
             os=os,
             cliente=cliente,
             veiculo=veiculo,

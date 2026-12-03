@@ -22,6 +22,7 @@ from presentation.schemas.acompanhamento_publico import (
     ConsultaPublicaRequest,
 )
 from presentation.schemas.erro import ErroResponse
+from presentation.schemas.ordem_servico import TABELA_CORRESPONDENCIA_STATUS
 
 # Rota pública (RF-25): sem JWT, com limite de requisições por IP (RNF-05).
 router = APIRouter(prefix="/acompanhamento", tags=["Acompanhamento público"])
@@ -29,6 +30,12 @@ router = APIRouter(prefix="/acompanhamento", tags=["Acompanhamento público"])
 
 @router.post(
     "",
+    description=(
+        "Status, serviços, peças pendentes, valor total e estimativa de entrega da OS (RF-25).\n\n"
+        "O CPF/CNPJ vai no corpo, e não na URL, para não ficar nos logs de acesso.\n\n"
+        "Correspondência dos status (ADR 0006):\n\n"
+        f"{TABELA_CORRESPONDENCIA_STATUS}"
+    ),
     responses={
         status.HTTP_404_NOT_FOUND: {
             "model": ErroResponse,

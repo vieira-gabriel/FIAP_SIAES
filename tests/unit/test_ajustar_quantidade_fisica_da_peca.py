@@ -7,10 +7,10 @@ from domain.value_objects.valor import Valor
 
 
 async def _cadastrar_com_reserva(pecas, estoques):
-    peca, estoque = await CadastrarPeca(pecas, estoques).executar(
+    peca = await CadastrarPeca(pecas, estoques).executar(
         "FLT-001", "Filtro de óleo", Valor("35.90"), 3, quantidade_fisica_inicial=5
     )
-    estoque.reservar(3)
+    (await estoques.buscar_por_peca(peca.id)).reservar(3)
     return peca
 
 
@@ -21,18 +21,18 @@ def _ajustar(pecas, estoques, eventos):
 async def test_aumento_despacha_o_saldo_atualizado(pecas, estoques, eventos, saldos_atualizados):
     peca = await _cadastrar_com_reserva(pecas, estoques)
 
-    _, estoque = await _ajustar(pecas, estoques, eventos).executar(peca.id, 8)
+    dto = await _ajustar(pecas, estoques, eventos).executar(peca.id, 8)
 
-    assert estoque.quantidade_fisica == 8
+    assert dto.quantidade_fisica == 8
     assert [e.saldo_disponivel for e in saldos_atualizados.recebidos] == [5]
 
 
 async def test_reducao_nao_despacha_evento(pecas, estoques, eventos, saldos_atualizados):
     peca = await _cadastrar_com_reserva(pecas, estoques)
 
-    _, estoque = await _ajustar(pecas, estoques, eventos).executar(peca.id, 4)
+    dto = await _ajustar(pecas, estoques, eventos).executar(peca.id, 4)
 
-    assert estoque.saldo_disponivel() == 1
+    assert dto.saldo_disponivel == 1
     assert saldos_atualizados.recebidos == []
 
 
@@ -48,7 +48,7 @@ async def test_ajuste_abaixo_da_reserva_e_recusado(pecas, estoques, eventos, sal
 
 async def test_peca_excluida_nao_e_ajustada(pecas, estoques, eventos):
     peca = await _cadastrar_com_reserva(pecas, estoques)
-    peca.excluir([])
+    (await pecas.buscar_por_id(peca.id)).excluir([])
 
     with pytest.raises(EntidadeNaoEncontrada):
         await _ajustar(pecas, estoques, eventos).executar(peca.id, 9)
